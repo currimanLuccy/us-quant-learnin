@@ -41,6 +41,10 @@ def _gdrive_bin() -> str:
     return found
 
 
+def _has_gdrive_cli() -> bool:
+    return bool(shutil.which("gdrive") or Path("/opt/antigravity/bin/gdrive").exists())
+
+
 def is_colab_mounted() -> bool:
     """Return True if Google Drive is mounted directly on the local filesystem (e.g., Colab)."""
     return COLAB_MOUNT_PATH.is_dir()
@@ -181,6 +185,8 @@ def fetch_from_drive(
     target = Path(dest_path) if dest_path is not None else (STAGE_ROOT / clean_rel)
     if target.exists() and not force:
         return target
+    if not _has_gdrive_cli():
+        return None
 
     manifest = load_manifest()
     file_id = resolve_drive_file_id(clean_rel, manifest=manifest, refresh_listing=force)
@@ -209,6 +215,9 @@ def push_to_drive(local_path: Path, rel_path: str, manifest: dict | None = None)
         if src.resolve() != colab_dest.resolve():
             shutil.copy2(src, colab_dest)
         return str(colab_dest)
+
+    if not _has_gdrive_cli():
+        return str(src)
 
     own_manifest = manifest is None
     if manifest is None:
