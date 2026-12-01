@@ -1,0 +1,78 @@
+name: US Quant Paper Portfolio Monitor
+
+on:
+  schedule:
+    # 1. 每日简报：周二至周六 07:00 北京时间 (= 周一至周五 23:00 UTC)
+    - cron: "0 23 * * 1-5"
+    # 2. 每周六周报 & 风险哨兵：周六 07:30 北京时间 (= 周五 23:30 UTC)
+    - cron: "30 23 * * 5"
+    # 3. 月末调仓详报：每月 28-31 日 23:45 UTC 自动检查是否为当月最后一天
+    - cron: "45 23 28-31 * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "手动触发模式 (daily / weekly / monthly)"
+        required: true
+        default: "weekly"
+        type: choice
+        options:
+          - daily
+          - weekly
+          - monthly
+
+permissions:
+  contents: write
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Determine run mode
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run_mode=${{ github.event.inputs.mode }}" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event.schedule }}" = "0 23 * * 1-5" ]; then
+            echo "run_mode=daily" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event.schedule }}" = "30 23 * * 5" ]; then
+            echo "run_mode=weekly" >> $GITHUB_OUTPUT
+          else
+            # Check if tomorrow (UTC+8) is the 1st of the next month
+            TOMORROW_DAY=$(TZ=Asia/Shanghai date -d "tomorrow" +%d)
+            if [ "$TOMORROW_DAY" = "01" ]; then
+              echo "run_mode=monthly" >> $GITHUB_OUTPUT
+            else
+              echo "run_mode=skip" >> $GITHUB_OUTPUT
+            fi
+          fi
+
+      - name: Run portfolio monitor & send email
+        if: steps.mode.outputs.run_mode != 'skip'
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          NOTIFY_TO: ${{ secrets.NOTIFY_TO }}
+        run: python src/monitor_and_notify.py --mode ${{ steps.mode.outputs.run_mode }}
+
+      - name: Commit updated reviews & paper ledger
+        if: steps.mode.outputs.run_mode == 'weekly' || steps.mode.outputs.run_mode == 'monthly'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add reviews/ paper_ledger.yaml portfolios.yaml || true
+          git diff --staged --quiet || git commit -m "chore: automated ${{ steps.mode.outputs.run_mode }} update"
+          git push

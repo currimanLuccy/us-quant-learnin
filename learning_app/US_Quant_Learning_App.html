@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>美股量化直觉实验室 · US Quant Intuition Studio</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    input[type="range"] { cursor: pointer; }
+    .tab-btn { transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
+    .quiz-opt { transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease; }
+    .quiz-opt:hover { transform: translateY(-1px); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-4 py-5 space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-[var(--foreground)]">美股量化直觉实验室 · US Quant Intuition Studio</h1>
+          <span id="dataRangeBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">真实数据加载中…</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          专为「生物统计背景 · 金融零基础」定制：每站遵循 <b>先做直觉预测 → 真实数据揭晓 → 大白话+生统类比 → 亲手调参实验 → 投资决策含义</b>。
+        </p>
+      </div>
+      <div class="flex items-center gap-3 self-start sm:self-center shrink-0">
+        <div class="text-right">
+          <div class="text-xs text-[var(--muted-foreground)]">直觉闯关进度</div>
+          <div id="quizProgressText" class="text-sm font-mono font-bold text-[var(--foreground)]">0 / 6 已揭晓</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav id="stationNav" class="flex flex-wrap gap-1.5 border-b border-[var(--border)] pb-3" aria-label="学习站点导航">
+      <button data-tab="0" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)]">0. 认识积木 (股/债/ETF)</button>
+      <button data-tab="1" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)]">1. 怎么配组合 ($100k沙盒)</button>
+      <button data-tab="2" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)]">2. β 与 α 照妖镜</button>
+      <button data-tab="3" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)]">3. 六大因子从哪来</button>
+      <button data-tab="4" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)]">4. 宏观天气 × 11行业</button>
+      <button data-tab="5" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)]">5. 医药生物主场</button>
+      <button data-tab="6" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)]">6. 我的模拟配置笔记</button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- STATION 0: BUILDING BLOCKS                                -->
+    <!-- ========================================================= -->
+    <section id="tab-0" class="station-panel space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Step 1 · 先猜一猜（不看公式，凭生活常识选）</div>
+        <div class="text-sm font-semibold">美国政府今天发了一张 10 年期国债，面值 $100，每年固定给 $2 利息（2%）。半年后美联储突然加息，市面上新发的 10 年国债变成每年给 $5 利息（5%）。这时你急用钱想把手里这张「每年只给 $2」的旧国债卖给别人，会发生什么？</div>
+        <div id="quiz-0" class="grid sm:grid-cols-2 gap-2 pt-1"></div>
+        <div id="quiz-0-feedback" class="hidden text-xs p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] leading-relaxed"></div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <div class="text-sm font-bold">🧱 四块基础积木：我们赚的到底是什么钱？</div>
+          <ul class="text-xs space-y-2 text-[var(--foreground)] leading-relaxed">
+            <li><b>1. 股票（如 SPY 标普500）</b>：当美国前 500 大公司的股东，赚的是<b>企业长期利润增长 + 分红</b>。长期回报最高，但危机时会腰斩（2008年跌 -55%）。</li>
+            <li><b>2. 国债（如 IEF 中债 / TLT 长债）</b>：借钱给美国政府收固定利息。<b>核心脾气</b>：经济衰退降息时旧债涨价（帮你抗股市下跌）；通胀加息时旧债跌价（剩余年限/久期越长跌越惨！）。</li>
+            <li><b>3. 真·无风险现金（FRED DTB3 · 3个月国库券）</b>：3 个月就到期还本，几乎零价格波动。⚠️ <b>为什么不用 SHY 当无风险利率？</b> 因为 <code>SHY</code> 拿的是 1–3 年期短债（久期约 1.9 年），2022 急加息时自己跌了 <b>-5.7%</b>，不是真现金！</li>
+            <li><b>4. 黄金（如 GLD）</b>：不生利息、不分红，但在法币超发、高通胀或地缘恐慌时充当「信用保险」。</li>
+          </ul>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <div class="text-sm font-bold">🧬 生统类比：什么是 ETF？普通人怎么迈出第一步？</div>
+          <p class="text-xs text-[var(--foreground)] leading-relaxed">
+            买单只个股就像押注<b>单一候选靶点</b>，三期临床一败就归零；而 <b>ETF（交易所交易基金）</b> 就像买一套<b>标准化质控的多基因 Panel</b>——你在券商里像买 1 股苹果一样输入 <code>SPY</code>，基金公司自动按市值权重帮你持有 500 家龙头，每年只收 <b>0.09%</b> 管理费，优胜劣汰全自动。
+          </p>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs space-y-1">
+            <div class="font-semibold">🔍 挑选任何一只 ETF 只看 3 个体检指标：</div>
+            <div>① <b>年费率 (Expense Ratio)</b>：宽基越低越好（0.03%–0.20%），超 0.75% 要警惕；</div>
+            <div>② <b>规模 (AUM)</b>：大于 $10 亿美元流动性好、买卖价差极小；</div>
+            <div>③ <b>前十大持仓与加权方式</b>：比如同样叫生科，<code>IBB</code> 是大巨头加权，<code>XBI</code> 是小药企等权，脾气天差地别！</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive ETF Explorer -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-bold">🔭 动手点选：美股核心「乐高积木」真实历史体检卡（2005 至今）</div>
+            <div class="text-xs text-[var(--muted-foreground)]">点击任意 ETF 代码，直观查看它装了什么、扮演什么角色，以及与大盘 SPY 的真实历史走势对比：</div>
+          </div>
+          <div id="etfSelectorBtns" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="etfProfileCard" class="grid sm:grid-cols-4 gap-3 p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs"></div>
+
+        <div class="space-y-1">
+          <div id="etfChartReadout" class="text-xs font-mono text-[var(--muted-foreground)] h-4">鼠标移入图表可查看任意月份净值</div>
+          <canvas id="canvasEtfExplorer" class="w-full h-64 block"></canvas>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs leading-relaxed space-y-2">
+        <div>🎯 <b>这对我做投资决策意味着什么？</b> 起步阶段不需要研究几千只个股财报——先把 <code>SPY</code>（股票引擎）、<code>IEF</code>（中债减震）、<code>GLD</code>（黄金对冲）、<code>DTB3/SGOV</code>（无风险现金）这 4 块低成本透明积木的脾气摸熟，你就已经超过了大多数凭消息炒股的散户。</div>
+        <details class="pt-2 border-t border-[var(--border)]">
+          <summary class="font-semibold text-[var(--muted-foreground)]">💻 对照核心 Python 代码（怎么免费拉取复权价格与 DTB3 无风险利率 · 6行）</summary>
+          <pre class="mt-2 p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs overflow-x-auto">from src.data import load_close_prices, load_dtb3_daily_rf
+
+# 1. 拉取分红拆股复权收盘价（自动缓存到 data/cache/*.parquet）
+prices = load_close_prices(["SPY", "IEF", "TLT", "GLD"], start="2005-01-01")
+# 2. 拉取美联储 3 个月国库券年化利率并折算为日无风险收益
+rf_daily = load_dtb3_daily_rf(start="2005-01-01").reindex(prices.index).ffill()</pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- STATION 1: ASSET ALLOCATION & REBALANCING                 -->
+    <!-- ========================================================= -->
+    <section id="tab-1" class="station-panel hidden space-y-5">
+      <!-- Beginner 4-Metric Lab Sheet -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 text-xs">
+        <div class="text-sm font-bold">📋 先学会看金融「化验单」：评价任何投资只有这 4 个最基础指标</div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5 leading-relaxed">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="font-bold">1. 年化复利收益 (CAGR)</div>
+            <div class="text-[var(--muted-foreground)] mt-1">折算成「平均每年连本带利涨百分之几」。⚠️ 注意：先跌 50% 再涨 50% 不是打平，而是 100→50→75 亏了 25%！</div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="font-bold">2. 年化波动率 (Vol · σ)</div>
+            <div class="text-[var(--muted-foreground)] mt-1"><b>生统里的标准差 SD</b>。衡量过程有多颠簸：SPY 约 19%，中债 IEF 约 7%，现金 DTB3 约 0.2%。</div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="font-bold">3. 最大回撤 (Max DD)</div>
+            <div class="text-[var(--muted-foreground)] mt-1"><b>病程最深谷底</b>：从历史最高点一路跌到坑底最惨亏掉百分之几（决定你会不会心态崩溃割肉脱落）。</div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="font-bold">4. 夏普比率 (Sharpe)</div>
+            <div class="text-[var(--muted-foreground)] mt-1"><b>生统信噪比 / Cohen's d</b> = <code>(年化收益 - DTB3利息) ÷ 波动率</code>。每承受 1 份颠簸换来几份净超额（0.5及格，0.65+优秀）。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Step 1 · 决策预测题（先选答案，再用 22 年真实日频数据揭晓）</div>
+        <div class="text-sm font-semibold">2005 年初给你 $100,000，拿到最新交易日（扣单边 5bp 交易费，无风险利率用 FRED DTB3），以下哪种底盘方案的「风险收益性价比（夏普比率）」最高？</div>
+        <div id="quiz-1" class="grid sm:grid-cols-2 gap-2 pt-1"></div>
+        <div id="quiz-1-feedback" class="hidden text-xs p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] leading-relaxed"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-bold">🎛️ 动手实验：亲手调配你的 $100,000 底盘组合（真实月度复利回测）</div>
+            <div class="text-xs text-[var(--muted-foreground)]">拖动权重或点击右侧预设，切换「样本内 IS / 样本外 OOS」与「再平衡规则」，观察净值与最惨回撤：</div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button onclick="applyPreset(100,0,0,0,0)" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">100% SPY</button>
+            <button onclick="applyPreset(60,40,0,0,0)" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">经典 60/40</button>
+            <button onclick="applyPreset(25,25,25,25,0)" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">永久四等权</button>
+            <button onclick="applyPreset(50,25,0,15,10)" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">稳健含医药</button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-5">
+          <!-- Sliders -->
+          <div class="lg:col-span-4 space-y-3 p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+            <div>
+              <div class="flex justify-between mb-1"><span>美股大盘 SPY (进攻引擎)</span><span id="lblW_SPY" class="font-mono font-bold">60%</span></div>
+              <input id="slW_SPY" type="range" min="0" max="100" step="5" value="60" class="w-full accent-[var(--primary)]" oninput="updateAllocLab()" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span>中期国债 IEF (7-10Y 减震)</span><span id="lblW_IEF" class="font-mono font-bold">40%</span></div>
+              <input id="slW_IEF" type="range" min="0" max="100" step="5" value="40" class="w-full accent-[var(--primary)]" oninput="updateAllocLab()" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span>长期国债 TLT (20Y+ 高弹性债)</span><span id="lblW_TLT" class="font-mono font-bold">0%</span></div>
+              <input id="slW_TLT" type="range" min="0" max="100" step="5" value="0" class="w-full accent-[var(--primary)]" oninput="updateAllocLab()" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span>实物黄金 GLD (通胀/危机保险)</span><span id="lblW_GLD" class="font-mono font-bold">0%</span></div>
+              <input id="slW_GLD" type="range" min="0" max="100" step="5" value="0" class="w-full accent-[var(--primary)]" oninput="updateAllocLab()" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span>综合医疗 XLV (防御行业)</span><span id="lblW_XLV" class="font-mono font-bold">0%</span></div>
+              <input id="slW_XLV" type="range" min="0" max="100" step="5" value="0" class="w-full accent-[var(--primary)]" oninput="updateAllocLab()" />
+            </div>
+            <div id="allocNormNote" class="text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]"></div>
+
+            <div class="pt-2 space-y-2 border-t border-[var(--border)]">
+              <div class="flex items-center justify-between">
+                <span>再平衡规则</span>
+                <select id="selReb" onchange="updateAllocLab()" class="bg-[var(--card)] border border-[var(--border)] rounded px-2 py-1 text-xs">
+                  <option value="annual" selected>每年末再平衡</option>
+                  <option value="quarterly">每季末再平衡</option>
+                  <option value="monthly">每月末再平衡</option>
+                  <option value="none">永不再平衡 (观察漂移)</option>
+                </select>
+              </div>
+              <div class="flex items-center justify-between">
+                <span>检验区间 (生统外部验证)</span>
+                <select id="selSample" onchange="updateAllocLab()" class="bg-[var(--card)] border border-[var(--border)] rounded px-2 py-1 text-xs">
+                  <option value="full" selected>全样本 (2005至今)</option>
+                  <option value="is">样本内 IS (2005–2017)</option>
+                  <option value="oos">样本外 OOS (2018至今)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts & KPIs -->
+          <div class="lg:col-span-8 space-y-3">
+            <div id="allocKpiRow" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
+            <div class="space-y-1">
+              <div id="allocReadout" class="text-xs font-mono text-[var(--muted-foreground)] h-4">对数坐标净值对比 ($100,000 起步，已扣单边 5bp 调仓成本)</div>
+              <canvas id="canvasAllocWealth" class="w-full h-52 block"></canvas>
+            </div>
+            <div class="space-y-1">
+              <div class="text-xs font-mono text-[var(--muted-foreground)]">水下回撤曲线 Drawdown (%) —— 危机来临时你的心理防线能守住吗？</div>
+              <canvas id="canvasAllocDD" class="w-full h-36 block"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <details class="text-xs border-t border-[var(--border)] pt-3">
+          <summary class="font-semibold text-[var(--muted-foreground)]">🔬 展开方法学严谨选读：为什么「永不再平衡」看似赚得多，却是风险失控？（点击展开）</summary>
+          <div class="pt-2 text-[var(--muted-foreground)] leading-relaxed space-y-1">
+            <p>• 把上面预设点到「经典 60/40」，再把再平衡切换成「永不再平衡」：你会发现到 2026 年，原本 60% 的 <code>SPY</code> 仓位因为股票涨得快，已经悄悄膨胀到了 <b>84%+</b>！你以为自己拿的是稳健股债组合，其实不知不觉变成了「准满仓股票」。</p>
+            <p>• <b>生统类比</b>：就像临床试验里两组患者随访多年后发生了严重的依从性漂移（Crossover），如果不按方案定期校准权重，组合的风险暴露早已面目全非。</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs leading-relaxed space-y-2">
+        <div>🎯 <b>这对我做投资决策意味着什么？</b> 资产配置决定你能不能在牌桌上活下来：<b>先定「最大能忍受跌百分之几」（比如 -25%），倒推出股票仓位上限（比如 55%–60%），再用低相关的国债和黄金填满底盘，每年固定做一次纪律性再平衡</b>。</div>
+        <details class="pt-2 border-t border-[var(--border)]">
+          <summary class="font-semibold text-[var(--muted-foreground)]">💻 对照核心 Python 代码（零前视偏差回测 60/40 并算夏普与最大回撤 · 6行）</summary>
+          <pre class="mt-2 p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs overflow-x-auto">from src.backtest import run_static_backtest, summarize_backtest
+
+bt_6040 = run_static_backtest(
+    prices, weights={"SPY": 0.60, "IEF": 0.40}, rebalance="annual", cost_bps=5.0
+)  # 内部严格执行 t 日收盘信号 -> t+1 日成交，扣除单边 5bp 摩擦
+stats = summarize_backtest(bt_6040, rf=rf_daily)  # 输出 CAGR, Ann_Vol, Sharpe, Max_DD</pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- STATION 2: BETA VS ALPHA                                  -->
+    <!-- ========================================================= -->
+    <section id="tab-2" class="station-panel hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Step 1 · 拆穿「股神」预测题</div>
+        <div class="text-sm font-semibold">某牛市年份，标普500 (SPY) 涨了 +25%（无风险利率 4%，即大盘超额 +21%）。某高收费基金经理自豪宣布：「我今年帮大家赚了 +28%（超额 +24%）！」但你查回归发现他持仓的 β = 1.35。他到底有没有选股真本事（α）？</div>
+        <div id="quiz-2" class="grid sm:grid-cols-2 gap-2 pt-1"></div>
+        <div id="quiz-2-feedback" class="hidden text-xs p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] leading-relaxed"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 text-xs leading-relaxed">
+        <div class="text-sm font-bold">🧬 生统秒懂：α 和 β 就是你最熟悉的一元线性回归（混杂调整）！</div>
+        <p>把每月的<b>资产超额收益 $(R_i - R_f)$</b> 当因变量 $Y$，把<b>大盘超额收益 $(R_{\text{SPY}} - R_f)$</b> 当混杂协变量 $X$，拟合直线 $Y = \alpha + \beta X + \varepsilon$：</p>
+        <div class="grid sm:grid-cols-3 gap-3 pt-1">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="font-bold">斜率 β (Beta · 搭顺风车)</div>
+            <div class="text-[var(--muted-foreground)] mt-1">大盘涨跌 1% 时你跟着动百分之几。β=1.3 就像收治的本来就是轻症易康复人群；买 0.09% 费率的指数 ETF 就能免费获得 β！</div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="font-bold">截距 α (Alpha · 净治疗效应)</div>
+            <div class="text-[var(--muted-foreground)] mt-1">扣除大盘顺风车后，每年真正多赚的超额回报。现实中超过 85% 的主动基金在扣除管理费后 α 为负或统计不显著！</div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="font-bold">决定系数 R² (大盘解释度)</div>
+            <div class="text-[var(--muted-foreground)] mt-1">涨跌波动里有多少比例纯粹是跟着大盘摇摆；剩下的 $(1 - R^2)$ 才是行业特色或个股事件波动。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold">🔬 动手把 ETF 放进「α / β 回归照妖镜」（真实月度数据）</div>
+            <div class="text-xs text-[var(--muted-foreground)]">点选不同资产或时段，观察回归散点斜率（β）与截距（α）如何变化：</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <select id="selAbAsset" onchange="updateAlphaBetaLab()" class="bg-[var(--background)] border border-[var(--border)] rounded px-2.5 py-1.5 font-semibold">
+              <option value="QQQ">QQQ · 纳斯达克100 (科技成长)</option>
+              <option value="XLV">XLV · 综合医疗保健 (防御现金牛)</option>
+              <option value="IBB">IBB · 市值加权生科</option>
+              <option value="XBI">XBI · 等权中小研发药企</option>
+              <option value="USMV">USMV · 美股低波动因子</option>
+              <option value="MTUM">MTUM · 美股动量因子</option>
+              <option value="VLUE">VLUE · 美股价值因子</option>
+              <option value="XLE">XLE · 传统能源板块</option>
+              <option value="TLT">TLT · 20+年长期国债</option>
+              <option value="GLD">GLD · 实物黄金</option>
+              <option value="MY_PORT">💼 我在第1站配的组合</option>
+            </select>
+            <select id="selAbWindow" onchange="updateAlphaBetaLab()" class="bg-[var(--background)] border border-[var(--border)] rounded px-2.5 py-1.5">
+              <option value="full">全样本 (2005至今)</option>
+              <option value="qe">低利率十年 (2010–2019)</option>
+              <option value="post20">疫情与高利率期 (2020至今)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="abMetricsRow" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
+
+        <div class="grid md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-7 space-y-1">
+            <div id="abScatterReadout" class="text-xs font-mono text-[var(--muted-foreground)] h-4">横轴: SPY月超额(%) | 纵轴: 标的月超额(%) —— 鼠标悬停看具体月份</div>
+            <canvas id="canvasAbScatter" class="w-full h-64 block"></canvas>
+          </div>
+          <div class="md:col-span-5 p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-3 text-xs">
+            <div class="font-bold">📊 年化总收益「三段式归因拆解」</div>
+            <div id="abDecompBars" class="space-y-2.5"></div>
+            <div id="abInterpretation" class="pt-2 border-t border-[var(--border)] text-[var(--muted-foreground)] leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs leading-relaxed space-y-2">
+        <div>🎯 <b>这对我做投资决策意味着什么？</b> 以后评估任何策略、主题 ETF 或自己的模拟组合，<b>绝不再只看总收益率</b>：先跑一次对 <code>SPY</code>（扣 <code>DTB3</code>）的回归，看你赚到的钱到底是<b>现金利息</b>、<b>大盘顺风车 β</b>，还是<b>真正独立的超额 α</b>。</div>
+        <details class="pt-2 border-t border-[var(--border)]">
+          <summary class="font-semibold text-[var(--muted-foreground)]">💻 对照核心 Python 代码（statsmodels 一元线性回归求 α 与 β · 6行）</summary>
+          <pre class="mt-2 p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs overflow-x-auto">import statsmodels.api as sm
+
+y = monthly_ret["QQQ"] - rf_monthly          # 因变量：标的月超额收益
+X = sm.add_constant(monthly_ret["SPY"] - rf_monthly)  # 自变量：1 + 大盘月超额收益
+fit = sm.OLS(y, X).fit(cov_type="HAC", cov_kwds={"maxlags": 3})  # Newey-West 稳健标准误
+alpha_ann, beta = (1 + fit.params["const"]) ** 12 - 1, fit.params["SPY"]</pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- STATION 3: WHERE FACTORS COME FROM                        -->
+    <!-- ========================================================= -->
+    <section id="tab-3" class="station-panel hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Step 1 · 核心灵魂追问</div>
+        <div class="text-sm font-semibold">既然学术界几十年前就发表论文公开了「价值（买便宜股）」「动量（买近期强势股）」「质量（买高盈利稳健股）」能长期跑赢，为什么华尔街没有把这些规律套利到彻底消失？</div>
+        <div id="quiz-3" class="grid sm:grid-cols-2 gap-2 pt-1"></div>
+        <div id="quiz-3-feedback" class="hidden text-xs p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] leading-relaxed"></div>
+      </div>
+
+      <!-- 6 Factor Encyclopedia Cards -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="text-sm font-bold">🧬 六大经典因子「身世档案」：每个因子怎么来、赚谁的钱？（点击切换）</div>
+        <div id="factorPills" class="flex flex-wrap gap-1.5"></div>
+        <div id="factorDetailBox" class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs space-y-2 leading-relaxed"></div>
+        <div class="space-y-1 pt-1">
+          <div id="ffChartReadout" class="text-xs font-mono text-[var(--muted-foreground)] h-4">Ken French 官方多空纯因子累计净值 ($1 起步，2005 至今 —— 注意看每个因子挨揍的低谷期！)</div>
+          <canvas id="canvasFFWealth" class="w-full h-56 block"></canvas>
+        </div>
+      </div>
+
+      <!-- Multi-factor Onion Peeling Lab -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-bold">🧅 多元回归「剥洋葱」实验：从单变量 CAPM 到 Fama-French 六因子</div>
+            <div class="text-xs text-[var(--muted-foreground)]">生统类比：逐步把「规模、价值、盈利质量、投资保守度、动量」加入回归控制混杂，看该 ETF 的真实基因指纹：</div>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <select id="selFacEtf" onchange="updateFactorLab()" class="bg-[var(--background)] border border-[var(--border)] rounded px-2.5 py-1.5 font-semibold">
+              <option value="QUAL">QUAL · 质量因子 ETF</option>
+              <option value="VLUE">VLUE · 价值因子 ETF</option>
+              <option value="MTUM">MTUM · 动量因子 ETF</option>
+              <option value="USMV">USMV · 低波动因子 ETF</option>
+              <option value="QQQ">QQQ · 纳斯达克100</option>
+              <option value="IWM">IWM · 罗素2000小盘</option>
+              <option value="XLV">XLV · 综合医疗保健</option>
+              <option value="IBB">IBB · 市值加权生科</option>
+              <option value="XBI">XBI · 等权中小研发药企 (重点看RMW!)</option>
+            </select>
+            <select id="selFacModel" onchange="updateFactorLab()" class="bg-[var(--background)] border border-[var(--border)] rounded px-2.5 py-1.5">
+              <option value="CAPM">1. CAPM (仅市场 Mkt-RF)</option>
+              <option value="FF3">2. FF3 (+规模SMB +价值HML)</option>
+              <option value="FF5_MOM" selected>3. FF5+Mom (全6因子指纹)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-5 overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+                  <th class="py-1.5">回归模型</th>
+                  <th class="py-1.5">年化 α</th>
+                  <th class="py-1.5">HAC t值</th>
+                  <th class="py-1.5">Adj R²</th>
+                </tr>
+              </thead>
+              <tbody id="facOnionTable" class="font-mono"></tbody>
+            </table>
+            <div id="facGeneNote" class="mt-3 p-2.5 rounded bg-[var(--background)] border border-[var(--border)] text-xs leading-relaxed"></div>
+          </div>
+          <div class="md:col-span-7">
+            <canvas id="canvasFactorBetas" class="w-full h-56 block"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs leading-relaxed space-y-2">
+        <div>🎯 <b>这对我做投资决策意味着什么？</b> 因子不是魔法，而是<b>有清晰逻辑的风险补偿或人类行为纠偏</b>。如果你想在底盘里加因子 ETF（如 <code>QUAL</code> 质量、<code>USMV</code> 低波、<code>VLUE</code> 价值），<b>必须做好它可能连续 2–3 年跑输大盘的心理准备，或把互补因子（如价值+动量+质量）搭配持有</b>。</div>
+        <details class="pt-2 border-t border-[var(--border)]">
+          <summary class="font-semibold text-[var(--muted-foreground)]">💻 对照核心 Python 代码（Fama-French 六因子多元回归归因 · 5行）</summary>
+          <pre class="mt-2 p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs overflow-x-auto">from src.factors import load_fama_french_factors, run_factor_regression
+
+ff_monthly = load_fama_french_factors("monthly", start="2005-01-01")  # Mkt-RF, SMB, HML, RMW, CMA, Mom, RF
+res = run_factor_regression(monthly_ret["XBI"], ff_monthly, model="FF5_MOM")
+print(res["alpha_ann"], res["betas"], res["tstats"])  # 查看净 α 与六大因子暴露</pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- STATION 4: MACRO WEATHER & 11 SECTORS                     -->
+    <!-- ========================================================= -->
+    <section id="tab-4" class="station-panel hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Step 1 · 宏观与板块直觉题</div>
+        <div class="text-sm font-semibold">当美国通胀高烧（CPI 同比 ≥ 3.5%）、美联储被迫大幅加息时，标普 500 的各大行业里，历史上谁往往逆势领跑大盘，而谁受高利率压制较重？</div>
+        <div id="quiz-4" class="grid sm:grid-cols-2 gap-2 pt-1"></div>
+        <div id="quiz-4-feedback" class="hidden text-xs p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] leading-relaxed"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="space-y-1">
+          <div class="text-sm font-bold">🌡️ 美国宏观三大水位图（2005 至今真实 FRED 数据，CPI 严格滞后 1 个月防数据泄漏！）</div>
+          <div class="text-xs text-[var(--muted-foreground)]">观察 <code>DTB3</code>（3月短债利率）、<code>CPI同比</code>（通胀）与 <code>10Y-2Y期限利差</code>（跌破 0 即收益率曲线倒挂，常领先衰退 6–18 个月）：</div>
+          <div id="macroReadout" class="text-xs font-mono text-[var(--muted-foreground)] h-4">鼠标移入查看历月宏观读数</div>
+          <canvas id="canvasMacroSeries" class="w-full h-48 block"></canvas>
+        </div>
+
+        <div class="pt-3 border-t border-[var(--border)] space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-sm font-bold">🧭 点击切换「宏观天气」：看 10 大 SPDR 行业谁领跑、谁掉队（相对 SPY 年化超额 %）</div>
+            <div id="macroRegimeBtns" class="flex flex-wrap gap-1.5 text-xs">
+              <button data-mreg="goldilocks" class="mreg-btn px-2.5 py-1 rounded border border-[var(--border)]">🌤️ 温和低通胀 (CPI&lt;3%, VIX&lt;22)</button>
+              <button data-mreg="inflation" class="mreg-btn px-2.5 py-1 rounded border border-[var(--border)]">🔥 高通胀期 (滞后CPI≥3.5%)</button>
+              <button data-mreg="panic" class="mreg-btn px-2.5 py-1 rounded border border-[var(--border)]">⚡ 恐慌避险期 (月均VIX≥25)</button>
+              <button data-mreg="inverted" class="mreg-btn px-2.5 py-1 rounded border border-[var(--border)]">📉 曲线倒挂期 (10Y-2Y&lt;0)</button>
+            </div>
+          </div>
+          <div id="macroRegimeSummary" class="text-xs text-[var(--muted-foreground)]"></div>
+          <canvas id="canvasSectorBars" class="w-full h-64 block"></canvas>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs leading-relaxed space-y-2">
+        <div>🎯 <b>这对我做投资决策意味着什么？</b> 宏观指标不是用来每天频繁猜顶抄底的（宏观择时极难，且存在发布滞后与修订），而是帮你理解<b>组合的脆弱点</b>：如果你的股票仓位全是科技成长 + 中小生科，一旦遇上通胀抬头利率飙升就会双重挨打；适当搭配医疗现金牛（<code>XLV</code>）、必选消费（<code>XLP</code>）或实物资产能显著提升全天候韧性。</div>
+        <details class="pt-2 border-t border-[var(--border)]">
+          <summary class="font-semibold text-[var(--muted-foreground)]">💻 对照核心 Python 代码（FRED 宏观拉取 + CPI 严格滞后1月防泄漏 · 6行）</summary>
+          <pre class="mt-2 p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs overflow-x-auto">from src.data import load_fred_series
+
+macro = load_fred_series(["DTB3", "DGS10", "DGS2", "CPIAUCSL", "VIXCLS"], start="2004-01-01")
+cpi_yoy_lag1 = macro["CPIAUCSL"].resample("ME").last().pct_change(12).shift(1) * 100  # 滞后1个月！
+term_spread = (macro["DGS10"] - macro["DGS2"]).resample("ME").last()
+high_inf_months = sector_monthly_ret.loc[cpi_yoy_lag1 >= 3.5]</pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- STATION 5: BIOTECH & CLINICAL EVENT STUDY                 -->
+    <!-- ========================================================= -->
+    <section id="tab-5" class="station-panel hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Step 1 · 你的专业主场预测题</div>
+        <div class="text-sm font-semibold">某研发药企今天公布关键 III 期临床试验「主要终点达到统计学显著（p = 0.042）」，但开盘股价却暴跌 -28%！排除数据造假，从金融定价与医学逻辑结合看，最常见的原因是什么？</div>
+        <div id="quiz-5" class="grid sm:grid-cols-2 gap-2 pt-1"></div>
+        <div id="quiz-5-feedback" class="hidden text-xs p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] leading-relaxed"></div>
+      </div>
+
+      <!-- Three Biotech Species -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="text-sm font-bold">🧬 同样叫「医药 ETF」，XLV、IBB、XBI 其实是完全不同的三个物种（2006-02 至今真实对比）</div>
+        <div id="bioSpeciesCards" class="grid sm:grid-cols-3 gap-3 text-xs"></div>
+        <div class="space-y-1">
+          <div id="bioReadout" class="text-xs font-mono text-[var(--muted-foreground)] h-4">对数净值对比 ($1 起步，2006-02 至今 —— 重点看 2021–2023 加息周期 XBI 的深度回撤！)</div>
+          <canvas id="canvasBioWealth" class="w-full h-52 block"></canvas>
+        </div>
+      </div>
+
+      <!-- Interactive Event Study Simulator -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div>
+          <div class="text-sm font-bold">🧪 动手模拟：临床 III 期读出 / FDA PDUFA 事件研究沙盒（Event Study ↔ 间断时间序列 ITS）</div>
+          <div class="text-xs text-[var(--muted-foreground)]">股价反应的不是「好或坏」，而是<b>「实际临床商业价值 vs 揭盲前市场已经押注的预期概率」之差</b>：</div>
+        </div>
+
+        <div class="grid md:grid-cols-12 gap-5 items-center">
+          <div class="md:col-span-5 space-y-3 p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+            <div>
+              <div class="flex justify-between mb-1"><span>揭盲前市场隐含成功概率</span><span id="lblPriorP" class="font-mono font-bold">70%</span></div>
+              <input id="slPriorP" type="range" min="15" max="90" step="5" value="70" class="w-full accent-[var(--primary)]" oninput="updateEventLab()" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span>读出前 15 天预期抢跑 (Run-up)</span><span id="lblRunup" class="font-mono font-bold">+12%</span></div>
+              <input id="slRunup" type="range" min="-5" max="25" step="3" value="12" class="w-full accent-[var(--primary)]" oninput="updateEventLab()" />
+            </div>
+            <div class="space-y-1">
+              <div class="font-medium">揭盲 / PDUFA 实际医学结果：</div>
+              <select id="selEventOutcome" onchange="updateEventLab()" class="w-full bg-[var(--card)] border border-[var(--border)] rounded px-2 py-1.5 text-xs">
+                <option value="best">大超预期：疗效惊艳 (HR=0.52) 且安全性干净</option>
+                <option value="marginal" selected>勉强达标但有瑕疵：p=0.042，效应量弱于竞品或伴3级肝毒信号</option>
+                <option value="fail">主要终点失败 / FDA 发出 CRL 拒绝信</option>
+              </select>
+            </div>
+            <div id="eventReadoutCard" class="p-2.5 rounded bg-[var(--card)] border border-[var(--border)] leading-relaxed"></div>
+          </div>
+
+          <div class="md:col-span-7 space-y-2">
+            <div class="text-xs font-mono text-[var(--muted-foreground)]">事件窗口 [-20, +20] 交易日扣除行业基准 (XBI) 后的累计异常收益 CAR (%)</div>
+            <canvas id="canvasEventStudy" class="w-full h-56 block"></canvas>
+            <div class="text-xs text-[var(--muted-foreground)] p-2.5 rounded bg-[var(--background)] border border-[var(--border)]">
+              ⚠️ <b>生统方法学红线（幸存者偏差）</b>：<code>yfinance</code> 只能拉到今天还活着的药企股票；历史上临床失败破产退市或被低价收购的小药企已从代码表消失——<b>用现存个股回测生科策略 = 只纳入存活病例算生存率</b>！因此底仓研究优先用无幸存者偏差的 ETF（<code>XLV/IBB/XBI</code>）。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs leading-relaxed space-y-2">
+        <div>🎯 <b>这对我发挥医学背景优势意味着什么？</b> 你真正的超额优势（α）不在于跟量化基金拼高频代码，而在于<b>读懂临床试验设计细节（终点选择、对照组合理性、亚组效应量、安全性耐受度与真实临床处方意愿）与市场预期之间的认知差</b>，同时用仓位纪律严格防范单药二元归零风险！</div>
+        <details class="pt-2 border-t border-[var(--border)]">
+          <summary class="font-semibold text-[var(--muted-foreground)]">💻 对照核心 Python 代码（临床/FDA 事件研究法计算累计异常收益 CAR · 7行）</summary>
+          <pre class="mt-2 p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] font-mono text-xs overflow-x-auto"># 1. 用事件前清洁估计窗 [-140, -21] 交易日拟合个股对行业基准 XBI 的 α, β
+est = ret.loc[t0_idx - 140 : t0_idx - 21]
+fit = sm.OLS(est["DRUG"], sm.add_constant(est["XBI"])).fit()
+# 2. 在事件窗 [-20, +20] 计算每日异常收益 AR = 实际收益 - 预期收益，再累加得 CAR
+evt = ret.loc[t0_idx - 20 : t0_idx + 20]
+ar = evt["DRUG"] - (fit.params["const"] + fit.params["XBI"] * evt["XBI"])
+car = ar.cumsum()  # 相当于间断时间序列 (ITS) 的干预净跳跃效应</pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- STATION 6: MY PAPER PORTFOLIO & DECISION JOURNAL          -->
+    <!-- ========================================================= -->
+    <section id="tab-6" class="station-panel hidden space-y-5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-bold">📝 定稿你的第一份 $100,000 模拟配置 & 事前投资理由卡</div>
+            <div class="text-xs text-[var(--muted-foreground)]">好习惯从第一天养成：每次配置都先写下「我为什么这么配、我预期什么、什么情况下证明我错了」，用来长期锤炼金融嗅觉。</div>
+          </div>
+          <button onclick="switchTab(1)" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">← 回第1站调整滑块权重</button>
+        </div>
+
+        <div id="journalCurrentSummary" class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-mono"></div>
+
+        <div class="space-y-2 text-xs">
+          <label class="font-semibold block" for="txtThesis">写下你的事前配置理由与市场判断（会自动保存在浏览器本地，并生成标准复盘 Markdown）：</label>
+          <textarea id="txtThesis" rows="4" class="w-full p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] leading-relaxed" placeholder="例如：1) 底盘用 50% SPY + 25% IEF 控最大回撤在 25% 以内；2) 当前10Y美债利率接近 4.9%、DTB3 约 4.2%，长久期资产承压，因此医药部分先用 15% XLV 成熟现金牛代替高波动 XBI，再配 10% GLD 对冲宏观不确定性……"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="generateJournalMarkdown()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">生成复盘 Markdown 记录</button>
+          <button onclick="copyJournalMarkdown()" class="px-3 py-2 rounded-lg text-xs font-semibold border border-[var(--border)] bg-[var(--background)]">复制 Markdown 文本</button>
+          <span id="copyStatus" class="text-xs text-[var(--muted-foreground)]"></span>
+        </div>
+
+        <pre id="mdPreviewBox" class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-mono whitespace-pre-wrap overflow-x-auto leading-relaxed"></pre>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const RAW_BP = {"latest_trading_date":"2026-11-24","months":["2005-01","2005-02","2005-03","2005-04","2005-05","2005-06","2005-07","2005-08","2005-09","2005-10","2005-11","2005-12","2006-01","2006-02","2006-03","2006-04","2006-05","2006-06","2006-07","2006-08","2006-09","2006-10","2006-11","2006-12","2007-01","2007-02","2007-03","2007-04","2007-05","2007-06","2007-07","2007-08","2007-09","2007-10","2007-11","2007-12","2008-01","2008-02","2008-03","2008-04","2008-05","2008-06","2008-07","2008-08","2008-09","2008-10","2008-11","2008-12","2009-01","2009-02","2009-03","2009-04","2009-05","2009-06","2009-07","2009-08","2009-09","2010-10".slice(0,0)||"2009-10","2009-11","2009-12","2010-01","2010-02","2010-03","2010-04","2010-05","2010-06","2010-07","2010-08","2010-09","2010-10","2010-11","2010-12","2011-01","2011-02","2011-03","2011-04","2011-05","2011-06","2011-07","2011-08","2011-09","2011-10","2011-11","2011-12","2012-01","2012-02","2012-03","2012-04","2012-05","2012-06","2012-07","2012-08","2012-09","2012-10","2012-11","2012-12","2013-01","2013-02","2013-03","2013-04","2013-05","2013-06","2013-07","2013-08","2013-09","2013-10","2013-11","2013-12","2014-01","2014-02","2014-03","2014-04","2014-05","2014-06","2014-07","2014-08","2014-09","2014-10","2014-11","2014-12","2015-01","2015-02","2015-03","2015-04","2015-05","2015-06","2015-07","2015-08","2015-09","2015-10","2015-11","2015-12","2016-01","2016-02","2016-03","2016-04","2016-05","2016-06","2016-07","2016-08","2016-09","2016-10","2016-11","2016-12","2017-01","2017-02","2017-03","2017-04","2017-05","2017-06","2017-07","2017-08","2017-09","2017-10","2017-11","2017-12","2018-01","2018-02","2018-03","2018-04","2018-05","2018-06","2018-07","2018-08","2018-09","2018-10","2018-11","2018-12","2019-01","2019-02","2019-03","2019-04","2019-05","2019-06","2019-07","2019-08","2019-09","2019-10","2019-11","2019-12","2020-01","2020-02","2020-03","2020-04","2020-05","2020-06","2020-07","2020-08","2020-09","2020-10","2020-11","2020-12","2021-01","2021-02","2021-03","2021-04","2021-05","2021-06","2021-07","2021-08","2021-09","2021-10","2021-11","2021-12","2022-01","2022-02","2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11"],"macro_m":{"dtb3":[2.5,2.7,2.7,2.8,2.9,3.1,3.3,3.4,3.5,3.9,3.9,4,4.4,4.5,4.5,4.7,4.7,4.9,5,4.9,4.8,5,4.9,4.9,5,5,4.9,4.8,4.6,4.7,4.8,3.9,3.7,3.8,3.1,3.3,1.9,1.8,1.4,1.4,1.9,1.9,1.6,1.7,0.9,0.4,0,0.1,0.2,0.3,0.2,0.1,0.1,0.2,0.2,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.2,0.2,0.2,0.2,0.1,0.1,0.2,0.1,0.2,0.1,0.1,0.1,0.1,0,0.1,0,0.1,0,0,0,0,0,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0,0,0,0,0,0,0.1,0.1,0,0.1,0.1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.1,0.1,0,0.1,0.2,0.2,0.3,0.3,0.2,0.2,0.3,0.3,0.3,0.3,0.3,0.3,0.5,0.5,0.5,0.5,0.8,0.8,1,1,1.1,1,1,1.1,1.2,1.4,1.4,1.6,1.7,1.8,1.9,1.9,2,2.1,2.1,2.3,2.3,2.4,2.4,2.4,2.4,2.4,2.3,2.1,2,1.9,1.8,1.5,1.6,1.5,1.5,1.2,0.1,0.1,0.1,0.2,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0,0,0,0,0.1,0.1,0,0,0.1,0.1,0.1,0.2,0.4,0.5,0.8,1.1,1.7,2.3,2.9,3.2,4.1,4.3,4.3,4.6,4.7,4.7,5,5.3,5.2,5.3,5.3,5.3,5.3,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5,4.5,4.4,4.4,4.2,4.2,4.2,4.2,4.2,4.2,4.2,4.2,4,3.9,3.7,3.7,3.6,3.6,3.6,3.6,3.6,3.6,3.7,3.7,3.8,4,4,4.2],"dgs10":[4.1,4.4,4.5,4.2,4.0,3.9,4.3,4.0,4.3,4.6,4.5,4.4,4.5,4.5,4.9,5.1,5.1,5.2,5.0,4.7,4.6,4.6,4.5,4.7,4.8,4.6,4.7,4.6,4.9,5.0,4.8,4.5,4.6,4.5,4.0,4.0,3.7,3.5,3.5,3.8,4.1,4.0,4.0,3.8,3.9,4.0,2.9,2.2,2.9,3.0,2.7,3.2,3.5,3.5,3.5,3.4,3.3,3.4,3.2,3.9,3.6,3.6,3.8,3.7,3.3,3.0,2.9,2.5,2.5,2.6,2.8,3.3,3.4,3.4,3.5,3.3,3.0,3.2,2.8,2.2,1.9,2.2,2.1,1.9,1.8,2.0,2.2,1.9,1.6,1.7,1.5,1.6,1.6,1.7,1.6,1.8,2.0,1.9,1.9,1.7,2.2,2.5,2.6,2.8,2.6,2.6,2.8,3.0,2.7,2.7,2.7,2.7,2.5,2.5,2.6,2.4,2.5,2.4,2.2,2.2,1.7,2.0,1.9,2.0,2.1,2.4,2.2,2.2,2.1,2.2,2.2,2.3,1.9,1.7,1.8,1.8,1.8,1.5,1.5,1.6,1.6,1.8,2.4,2.5,2.5,2.4,2.4,2.3,2.2,2.3,2.3,2.1,2.3,2.4,2.4,2.4,2.7,2.9,2.7,3.0,2.8,2.9,3.0,2.9,3.0,3.1,3.0,2.7,2.6,2.7,2.4,2.5,2.1,2.0,2.0,1.5,1.7,1.7,1.8,1.9,1.5,1.1,0.7,0.6,0.7,0.7,0.6,0.7,0.7,0.9,0.8,0.9,1.1,1.4,1.7,1.6,1.6,1.4,1.2,1.3,1.5,1.6,1.4,1.5,1.8,1.8,2.3,2.9,2.9,3.0,2.7,3.1,3.8,4.1,3.7,3.9,3.5,3.9,3.5,3.4,3.6,3.8,4.0,4.1,4.6,4.9,4.4,3.9,4.0,4.2,4.2,4.7,4.5,4.4,4.1,3.9,3.8,4.3,4.2,4.6,4.6,4.2,4.2,4.2,4.4,4.2,4.4,4.2,4.2,4.1,4.0,4.2,4.3,4.0,4.3,4.4,4.5,4.4,4.8,4.8,5.3,4.9,4.9],"dgs2":[3.3,3.6,3.8,3.7,3.6,3.7,4.0,3.8,4.2,4.4,4.4,4.4,4.5,4.7,4.8,4.9,5.0,5.2,5.0,4.8,4.7,4.7,4.6,4.8,4.9,4.7,4.6,4.6,4.9,4.9,4.6,4.2,4.0,3.9,3.0,3.0,2.2,1.6,1.6,2.3,2.7,2.6,2.5,2.4,2.0,1.6,1.0,0.8,0.9,1.0,0.8,0.9,0.9,1.1,1.1,1.0,0.9,0.9,0.7,1.1,0.8,0.8,1.0,1.0,0.8,0.6,0.6,0.5,0.4,0.3,0.5,0.6,0.6,0.7,0.8,0.6,0.5,0.5,0.4,0.2,0.2,0.2,0.2,0.2,0.2,0.3,0.3,0.3,0.3,0.3,0.2,0.2,0.2,0.3,0.2,0.2,0.3,0.2,0.2,0.2,0.3,0.4,0.3,0.4,0.3,0.3,0.3,0.4,0.3,0.3,0.4,0.4,0.4,0.5,0.5,0.5,0.6,0.5,0.5,0.7,0.5,0.6,0.6,0.6,0.6,0.6,0.7,0.7,0.6,0.8,0.9,1.1,0.8,0.8,0.7,0.8,0.9,0.6,0.7,0.8,0.8,0.9,1.1,1.2,1.2,1.2,1.3,1.3,1.3,1.4,1.3,1.3,1.5,1.6,1.8,1.9,2.1,2.2,2.3,2.5,2.4,2.5,2.7,2.6,2.8,2.9,2.8,2.5,2.5,2.5,2.3,2.3,1.9,1.8,1.9,1.5,1.6,1.5,1.6,1.6,1.3,0.9,0.2,0.2,0.2,0.2,0.1,0.1,0.1,0.1,0.2,0.1,0.1,0.1,0.2,0.2,0.1,0.2,0.2,0.2,0.3,0.5,0.5,0.7,1.2,1.4,2.3,2.7,2.5,2.9,2.9,3.5,4.2,4.5,4.4,4.4,4.2,4.8,4.1,4.0,4.4,4.9,4.9,4.8,5.0,5.1,4.7,4.2,4.3,4.6,4.6,5.0,4.9,4.7,4.3,3.9,3.7,4.2,4.1,4.2,4.2,4.0,3.9,3.6,3.9,3.7,3.9,3.6,3.6,3.6,3.5,3.5,3.5,3.4,3.8,3.9,4.0,4.1,4.3,4.3,4.9,4.6,4.6],"spread_10_2":[0.8,0.8,0.7,0.6,0.4,0.3,0.3,0.2,0.2,0.2,0.1,-0.0,-0.0,-0.1,0.0,0.2,0.1,-0.0,0.0,-0.1,-0.1,-0.1,-0.2,-0.1,-0.1,-0.1,0.1,0.0,-0.0,0.2,0.2,0.4,0.6,0.5,0.9,1.0,1.5,1.9,1.8,1.5,1.4,1.4,1.5,1.5,1.9,2.5,1.9,1.5,1.9,2.0,1.9,2.2,2.5,2.4,2.4,2.4,2.4,2.5,2.5,2.7,2.8,2.8,2.8,2.7,2.5,2.4,2.4,2.0,2.1,2.3,2.4,2.7,2.8,2.7,2.7,2.7,2.6,2.7,2.5,2.0,1.7,1.9,1.8,1.6,1.6,1.7,1.9,1.7,1.3,1.3,1.3,1.4,1.4,1.4,1.4,1.5,1.8,1.6,1.6,1.5,1.9,2.2,2.3,2.4,2.3,2.3,2.5,2.7,2.3,2.3,2.3,2.2,2.1,2.1,2.0,1.9,1.9,1.9,1.7,1.5,1.2,1.4,1.4,1.5,1.5,1.7,1.5,1.5,1.4,1.4,1.3,1.2,1.2,1.0,1.1,1.1,1.0,0.9,0.8,0.8,0.8,1.0,1.3,1.2,1.3,1.1,1.1,1.0,0.9,0.9,1.0,0.8,0.9,0.8,0.6,0.5,0.6,0.6,0.5,0.5,0.4,0.3,0.3,0.2,0.2,0.3,0.2,0.2,0.2,0.2,0.1,0.2,0.2,0.2,0.1,0.0,0.1,0.2,0.2,0.3,0.2,0.3,0.5,0.4,0.5,0.5,0.4,0.6,0.6,0.7,0.7,0.8,1.0,1.3,1.6,1.5,1.4,1.2,1.1,1.1,1.2,1.1,0.9,0.8,0.6,0.4,0.0,0.2,0.3,0.1,-0.2,-0.3,-0.4,-0.4,-0.7,-0.5,-0.7,-0.9,-0.6,-0.6,-0.8,-1.1,-0.9,-0.8,-0.4,-0.2,-0.4,-0.3,-0.3,-0.4,-0.4,-0.3,-0.4,-0.3,-0.2,0.0,0.1,0.1,0.1,0.3,0.4,0.2,0.3,0.6,0.5,0.5,0.4,0.6,0.6,0.5,0.6,0.7,0.7,0.6,0.5,0.5,0.5,0.3,0.5,0.4,0.4,0.4,0.3],"cpi_yoy_lag1":[3.3,2.8,3.0,3.2,3.4,2.9,2.5,3.1,3.6,4.7,4.3,3.3,3.3,4.0,3.6,3.4,3.6,4.0,4.2,4.1,3.9,2.0,1.4,2.0,2.5,2.1,2.4,2.8,2.6,2.7,2.7,2.3,1.9,2.8,3.6,4.4,4.1,4.3,4.1,4.0,3.9,4.1,4.9,5.5,5.3,5.0,3.7,1.1,-0.0,-0.1,0.0,-0.5,-0.6,-1.0,-1.2,-2.0,-1.5,-1.4,-0.2,1.9,2.8,2.6,2.1,2.3,2.2,2.0,1.1,1.3,1.1,1.1,1.2,1.1,1.4,1.7,2.1,2.6,3.1,3.5,3.5,3.6,3.8,3.8,3.5,3.5,3.1,3.0,2.9,2.6,2.3,1.7,1.6,1.4,1.7,1.9,2.2,1.8,1.8,1.7,2.0,1.5,1.1,1.4,1.7,1.9,1.5,1.1,0.9,1.2,1.5,1.6,1.1,1.6,2.0,2.2,2.1,2.0,1.7,1.7,1.6,1.2,0.7,-0.2,-0.1,-0.0,-0.1,0.0,0.2,0.2,0.2,0.0,0.1,0.4,0.6,1.2,0.8,0.9,1.2,1.1,1.1,0.9,1.1,1.6,1.7,1.7,2.0,2.5,2.8,2.4,2.2,1.9,1.6,1.7,1.9,2.2,2.0,2.2,2.1,2.1,2.3,2.3,2.5,2.8,2.8,2.9,2.6,2.3,2.5,2.1,2.0,1.5,1.5,1.9,2.0,1.8,1.7,1.8,1.7,1.7,1.7,2.1,2.3,2.6,2.3,1.5,0.3,0.2,0.7,1.0,1.3,1.4,1.2,1.2,1.3,1.4,1.7,2.7,4.1,4.9,5.3,5.2,5.2,5.3,6.2,6.9,7.2,7.6,7.9,8.6,8.2,8.5,9.0,8.5,8.2,8.2,7.8,7.1,6.4,6.3,6.0,4.9,5.0,4.1,3.1,3.3,3.7,3.7,3.2,3.1,3.3,3.1,3.2,3.5,3.4,3.2,3.0,2.9,2.6,2.4,2.6,2.7,2.9,3.0,2.8,2.4,2.3,2.4,2.7,2.7,2.9,3.0,3.0,2.7,2.6,2.4,2.4,3.3,3.8,4.2,3.5,3.3,3.4,3.7,3.7],"vix":[13.4,11.7,13.1,14.5,14.0,11.9,11.1,12.9,12.6,14.9,12.2,11.3,12.0,12.5,11.7,11.8,14.4,16.9,15.3,13.3,12.2,11.3,10.8,11.0,11.0,11.2,15.2,12.9,13.3,14.9,17.3,25.0,22.2,19.1,25.6,21.6,25.8,25.5,27.1,21.6,18.3,22.1,24.3,20.7,30.2,61.2,62.7,52.4,44.7,45.6,44.8,38.1,32.0,29.1,26.2,25.3,24.9,24.2,23.8,21.2,20.6,22.5,17.8,17.4,31.9,29.9,25.6,24.8,22.5,20.4,20.1,17.6,17.3,17.4,20.7,16.2,16.9,19.1,19.2,35.0,36.5,32.8,31.9,25.1,20.2,18.4,16.2,17.8,21.0,21.1,17.6,15.7,15.3,16.3,16.7,17.3,13.5,14.1,13.0,14.0,13.5,17.3,14.0,14.2,14.7,15.4,12.9,14.2,14.2,15.5,14.8,14.2,12.5,11.5,12.3,13.5,13.5,18.1,13.4,16.3,19.1,15.9,14.8,13.5,13.3,14.3,14.3,19.4,24.4,16.8,16.2,18.0,23.7,22.5,15.8,14.3,14.8,17.8,13.2,12.4,14.2,14.6,15.2,12.5,11.6,11.5,11.9,13.1,10.9,10.5,10.3,12.0,10.4,10.1,10.5,10.3,11.1,22.5,19.0,18.3,14.1,13.7,13.2,12.6,12.9,19.4,19.4,24.9,19.6,15.2,14.5,12.9,16.7,15.8,13.3,19.0,15.6,15.5,12.5,13.8,13.9,19.6,57.7,41.5,30.9,30.9*0+31.1,26.8,22.9,27.6,29.4,25.0,22.4,24.9,23.1,21.8,17.4,19.8,17.0,17.6,17.5,19.8,17.9,18.5,21.4,23.2,25.8,27.0,24.4,29.3,28.2,25.0,22.2,27.3,30.0,23.3,21.8,20.2,20.1,21.6,17.8,17.6,14.0,13.9,15.8,15.2,18.9,14.0,12.7,13.4,14.0,13.8,16.1,13.1,12.7,14.4,19.3,17.7,20.0,16.0,15.9,16.8,17.0,21.8,32.0,20.5,18.4,16.4,15.8,15.8,18.1,19.8,15.6,16.2,19.2,25.6,19.8,17.2,17.9,17.1,15.2,15.8,16.9,23.4]},"quiz_daily_exact":{"spy_100":{"CAGR":0.105,"Gross_CAGR":0.1051,"Ann_Vol":0.1892,"Sharpe":0.5296,"Max_DD":-0.5519,"Max_UW_Days":1223.0,"Ann_Turnover":0.0229,"Ann_Cost_Drag":0.0},"b6040_ann":{"CAGR":0.0802,"Gross_CAGR":0.0802,"Ann_Vol":0.103,"Sharpe":0.6293,"Max_DD":-0.2977,"Max_UW_Days":630.0,"Ann_Turnover":0.0579,"Ann_Cost_Drag":0.0001},"b6040_bh":{"CAGR":0.0863,"Gross_CAGR":0.0863,"Ann_Vol":0.1168,"Sharpe":0.6164,"Max_DD":-0.2891,"Max_UW_Days":774.0,"Ann_Turnover":0.0229,"Ann_Cost_Drag":0.0},"b6040_mo":{"CAGR":0.0783,"Gross_CAGR":0.0784,"Ann_Vol":0.1066,"Sharpe":0.595,"Max_DD":-0.326,"Max_UW_Days":710.0,"Ann_Turnover":0.127,"Ann_Cost_Drag":0.0001},"ew4_ann":{"CAGR":0.0729,"Gross_CAGR":0.073,"Ann_Vol":0.0817,"Sharpe":0.6865,"Max_DD":-0.2177,"Max_UW_Days":636.0,"Ann_Turnover":0.0655,"Ann_Cost_Drag":0.0001},"b6040_tlt":{"CAGR":0.0824,"Gross_CAGR":0.0825,"Ann_Vol":0.1058,"Sharpe":0.6356,"Max_DD":-0.2763,"Max_UW_Days":680.0,"Ann_Turnover":0.0656,"Ann_Cost_Drag":0.0001},"b6040_bh_final_spy_weight":0.8731},"factor_dissections":{"SPY":{"CAPM":{"n":261,"alpha_ann":0.13,"alpha_t":0.41,"alpha_p":0.6835,"r2":99.0,"adj_r2":99.0,"betas":{"Mkt-RF":0.965},"tstats":{"Mkt-RF":154.44}},"FF3":{"n":261,"alpha_ann":-0.18,"alpha_t":-0.91,"alpha_p":0.3616,"r2":99.6,"adj_r2":99.6,"betas":{"Mkt-RF":0.99,"SMB":-0.136,"HML":0.038},"tstats":{"Mkt-RF":228.42,"SMB":-17.22,"HML":5.64}},"FF5_MOM":{"n":261,"alpha_ann":-0.34,"alpha_t":-1.84,"alpha_p":0.0663,"r2":99.7,"adj_r2":99.6,"betas":{"Mkt-RF":0.994,"SMB":-0.125,"HML":0.023,"RMW":0.044,"CMA":0.025,"Mom":-0.004},"tstats":{"Mkt-RF":182.94,"SMB":-17.8,"HML":2.59,"RMW":3.48,"CMA":2.22,"Mom":-0.69}}},"QQQ":{"CAPM":{"n":261,"alpha_ann":3.38,"alpha_t":1.82,"alpha_p":0.0683,"r2":82.9,"adj_r2":82.8,"betas":{"Mkt-RF":1.097},"tstats":{"Mkt-RF":25.28}},"FF3":{"n":261,"alpha_ann":2.72,"alpha_t":2.23,"alpha_p":0.0255,"r2":89.7,"adj_r2":89.6,"betas":{"Mkt-RF":1.141,"SMB":-0.059,"HML":-0.421},"tstats":{"Mkt-RF":46.23,"SMB":-1.27,"HML":-10.8}},"FF5_MOM":{"n":261,"alpha_ann":3.38,"alpha_t":2.64,"alpha_p":0.0084,"r2":90.2,"adj_r2":89.9,"betas":{"Mkt-RF":1.121,"SMB":-0.102,"HML":-0.363,"RMW":-0.145,"CMA":-0.117,"Mom":-0.008},"tstats":{"Mkt-RF":37.74,"SMB":-1.97,"HML":-7.27,"RMW":-1.87,"CMA":-1.66,"Mom":-0.2}}},"IWM":{"CAPM":{"n":261,"alpha_ann":-3.47,"alpha_t":-2.11,"alpha_p":0.0348,"r2":84.0,"adj_r2":83.9,"betas":{"Mkt-RF":1.191},"tstats":{"Mkt-RF":39.33}},"FF3":{"n":261,"alpha_ann":-1.21,"alpha_t":-2.74,"alpha_p":0.0061,"r2":98.8,"adj_r2":98.8,"betas":{"Mkt-RF":1.005,"SMB":0.867,"HML":0.046},"tstats":{"Mkt-RF":92.64,"SMB":50.12,"HML":2.85}},"FF5_MOM":{"n":261,"alpha_ann":-1.09,"alpha_t":-2.66,"alpha_p":0.0078,"r2":99.1,"adj_r2":99.1,"betas":{"Mkt-RF":1.01,"SMB":0.853,"HML":0.091,"RMW":-0.091,"CMA":-0.042,"Mom":0.052},"tstats":{"Mkt-RF":102.13,"SMB":46.76,"HML":4.52,"RMW":-4.57,"CMA":-1.79,"Mom":5.2}}},"XLV":{"CAPM":{"n":261,"alpha_ann":2.33,"alpha_t":1.22,"alpha_p":0.2231,"r2":53.1,"adj_r2":52.9,"betas":{"Mkt-RF":0.659},"tstats":{"Mkt-RF":18.17}},"FF3":{"n":261,"alpha_ann":2.0,"alpha_t":1.03,"alpha_p":0.3019,"r2":53.7,"adj_r2":53.1,"betas":{"Mkt-RF":0.686,"SMB":-0.129,"HML":0.012},"tstats":{"Mkt-RF":16.57,"SMB":-1.84,"HML":0.2}},"FF5_MOM":{"n":261,"alpha_ann":1.44,"alpha_t":0.74,"alpha_p":0.4598,"r2":56.0,"adj_r2":54.9,"betas":{"Mkt-RF":0.723,"SMB":-0.104,"HML":-0.137,"RMW":0.009,"CMA":0.391,"Mom":0.011},"tstats":{"Mkt-RF":14.7,"SMB":-1.46,"HML":-1.48,"RMW":0.14,"CMA":2.87,"Mom":0.21}}},"IBB":{"CAPM":{"n":261,"alpha_ann":1.84,"alpha_t":0.54,"alpha_p":0.5882,"r2":42.3,"adj_r2":42.0,"betas":{"Mkt-RF":0.852},"tstats":{"Mkt-RF":12.36}},"FF3":{"n":261,"alpha_ann":3.05,"alpha_t":1.0,"alpha_p":0.316,"r2":51.5,"adj_r2":50.9,"betas":{"Mkt-RF":0.748,"SMB":0.647,"HML":-0.434},"tstats":{"Mkt-RF":11.49,"SMB":6.09,"HML":-4.88}},"FF5_MOM":{"n":261,"alpha_ann":3.99,"alpha_t":1.27,"alpha_p":0.2045,"r2":53.8,"adj_r2":52.7,"betas":{"Mkt-RF":0.754,"SMB":0.57,"HML":-0.458,"RMW":-0.403,"CMA":0.207,"Mom":0.036},"tstats":{"Mkt-RF":9.8,"SMB":5.45,"HML":-4.23,"RMW":-3.43,"CMA":1.13,"Mom":0.42}}},"XBI":{"CAPM":{"n":247,"alpha_ann":2.54,"alpha_t":0.52,"alpha_p":0.6008,"r2":34.8,"adj_r2":34.6,"betas":{"Mkt-RF":1.021},"tstats":{"Mkt-RF":10.15}},"FF3":{"n":247,"alpha_ann":5.04,"alpha_t":1.24,"alpha_p":0.2163,"r2":53.5,"adj_r2":53.0,"betas":{"Mkt-RF":0.821,"SMB":1.293,"HML":-0.748},"tstats":{"Mkt-RF":9.51,"SMB":8.31,"HML":-6.68}},"FF5_MOM":{"n":247,"alpha_ann":7.69,"alpha_t":1.91,"alpha_p":0.0563,"r2":59.6,"adj_r2":58.6,"betas":{"Mkt-RF":0.805,"SMB":1.118,"HML":-0.539,"RMW":-0.836,"CMA":-0.152,"Mom":0.167},"tstats":{"Mkt-RF":8.3,"SMB":7.56,"HML":-3.97,"RMW":-5.67,"CMA":-0.68,"Mom":1.44}}},"MTUM":{"CAPM":{"n":161,"alpha_ann":2.39,"alpha_t":1.13,"alpha_p":0.2566,"r2":71.6,"adj_r2":71.4,"betas":{"Mkt-RF":0.948},"tstats":{"Mkt-RF":18.34}},"FF3":{"n":161,"alpha_ann":1.56,"alpha_t":0.78,"alpha_p":0.4361,"r2":74.4,"adj_r2":73.9,"betas":{"Mkt-RF":0.979,"SMB":-0.17,"HML":-0.144},"tstats":{"Mkt-RF":21.57,"SMB":-2.91,"HML":-1.86}},"FF5_MOM":{"n":161,"alpha_ann":-0.57,"alpha_t":-0.38,"alpha_p":0.7041,"r2":89.1,"adj_r2":88.7,"betas":{"Mkt-RF":1.096,"SMB":-0.131,"HML":-0.014,"RMW":-0.268,"CMA":0.09,"Mom":0.451},"tstats":{"Mkt-RF":29.6,"SMB":-2.53,"HML":-0.24,"RMW":-2.41,"CMA":0.96,"Mom":8.49}}},"VLUE":{"CAPM":{"n":161,"alpha_ann":-0.72,"alpha_t":-0.27,"alpha_p":0.7846,"r2":76.7,"adj_r2":76.5,"betas":{"Mkt-RF":1.045},"tstats":{"Mkt-RF":18.2}},"FF3":{"n":161,"alpha_ann":-0.26,"alpha_t":-0.17,"alpha_p":0.8651,"r2":85.0,"adj_r2":84.7,"betas":{"Mkt-RF":1.039,"SMB":0.058,"HML":0.404},"tstats":{"Mkt-RF":17.34,"SMB":1.09,"HML":11.62}},"FF5_MOM":{"n":161,"alpha_ann":0.13,"alpha_t":0.09,"alpha_p":0.9297,"r2":86.5,"adj_r2":85.9,"betas":{"Mkt-RF":1.048,"SMB":-0.04,"HML":0.427,"RMW":-0.289,"CMA":0.06,"Mom":-0.031},"tstats":{"Mkt-RF":16.03,"SMB":-0.39,"HML":7.59,"RMW":-1.57,"CMA":0.87,"Mom":-0.59}}},"QUAL":{"CAPM":{"n":158,"alpha_ann":0.35,"alpha_t":0.39,"alpha_p":0.6942,"r2":94.5,"adj_r2":94.4,"betas":{"Mkt-RF":0.949},"tstats":{"Mkt-RF":48.21}},"FF3":{"n":158,"alpha_ann":-0.28,"alpha_t":-0.33,"alpha_p":0.7396,"r2":95.2,"adj_r2":95.1,"betas":{"Mkt-RF":0.976,"SMB":-0.135,"HML":0.012},"tstats":{"Mkt-RF":44.55,"SMB":-4.33,"HML":0.46}},"FF5_MOM":{"n":158,"alpha_ann":-0.57,"alpha_t":-0.73,"alpha_p":0.4678,"r2":96.0,"adj_r2":95.8,"betas":{"Mkt-RF":0.977,"SMB":-0.07,"HML":-0.03,"RMW":0.168,"CMA":0.031,"Mom":0.022},"tstats":{"Mkt-RF":49.03,"SMB":-2.48,"HML":-0.94,"RMW":4.11,"CMA":0.58,"Mom":0.91}}},"USMV":{"CAPM":{"n":179,"alpha_ann":1.17,"alpha_t":0.72,"alpha_p":0.4696,"r2":69.9,"adj_r2":69.8,"betas":{"Mkt-RF":0.65},"tstats":{"Mkt-RF":16.37}},"FF3":{"n":179,"alpha_ann":0.29,"alpha_t":0.19,"alpha_p":0.8515,"r2":72.3,"adj_r2":71.8,"betas":{"Mkt-RF":0.689,"SMB":-0.195,"HML":0.084},"tstats":{"Mkt-RF":16.26,"SMB":-3.71,"HML":1.62}},"FF5_MOM":{"n":179,"alpha_ann":-0.56,"alpha_t":-0.39,"alpha_p":0.6961,"r2":78.2,"adj_r2":77.4,"betas":{"Mkt-RF":0.723,"SMB":-0.055,"HML":-0.047,"RMW":0.296,"CMA":0.224,"Mom":0.079},"tstats":{"Mkt-RF":17.21,"SMB":-1.07,"HML":-0.58,"RMW":5.36,"CMA":2.26,"Mom":2.11}}},"XLK":{"CAPM":{"n":261,"alpha_ann":4.03,"alpha_t":2.08,"alpha_p":0.0377,"r2":77.7,"adj_r2":77.7,"betas":{"Mkt-RF":1.091},"tstats":{"Mkt-RF":22.31}},"FF3":{"n":261,"alpha_ann":3.01,"alpha_t":2.02,"alpha_p":0.0438,"r2":84.9,"adj_r2":84.7,"betas":{"Mkt-RF":1.164,"SMB":-0.213,"HML":-0.38},"tstats":{"Mkt-RF":30.33,"SMB":-3.73,"HML":-7.58}},"FF5_MOM":{"n":261,"alpha_ann":3.58,"alpha_t":2.04,"alpha_p":0.0409,"r2":85.5,"adj_r2":85.2,"betas":{"Mkt-RF":1.155,"SMB":-0.255,"HML":-0.314,"RMW":-0.182,"CMA":-0.09,"Mom":0.034},"tstats":{"Mkt-RF":28.56,"SMB":-3.36,"HML":-5.14,"RMW":-1.16,"CMA":-0.97,"Mom":0.78}}},"XLE":{"CAPM":{"n":261,"alpha_ann":-0.15,"alpha_t":-0.03,"alpha_p":0.9766,"r2":36.8,"adj_r2":36.6,"betas":{"Mkt-RF":1.04},"tstats":{"Mkt-RF":7.46}},"FF3":{"n":261,"alpha_ann":1.27,"alpha_t":0.31,"alpha_p":0.7556,"r2":49.2,"adj_r2":48.6,"betas":{"Mkt-RF":0.939,"SMB":0.196,"HML":0.779},"tstats":{"Mkt-RF":8.06,"SMB":1.42,"HML":4.24}},"FF5_MOM":{"n":261,"alpha_ann":-0.82,"alpha_t":-0.2,"alpha_p":0.8403,"r2":51.2,"adj_r2":50.1,"betas":{"Mkt-RF":1.006,"SMB":0.33,"HML":0.635,"RMW":0.451,"CMA":0.302,"Mom":0.059},"tstats":{"Mkt-RF":8.71,"SMB":2.23,"HML":2.89,"RMW":1.9,"CMA":1.1,"Mom":0.53}}},"XLU":{"CAPM":{"n":261,"alpha_ann":3.4,"alpha_t":1.29,"alpha_p":0.1961,"r2":20.2,"adj_r2":19.8,"betas":{"Mkt-RF":0.425},"tstats":{"Mkt-RF":7.49}},"FF3":{"n":261,"alpha_ann":2.75,"alpha_t":1.07,"alpha_p":0.2848,"r2":22.6,"adj_r2":21.7,"betas":{"Mkt-RF":0.476,"SMB":-0.277,"HML":0.086},"tstats":{"Mkt-RF":7.5,"SMB":-2.43,"HML":1.19}},"FF5_MOM":{"n":261,"alpha_ann":0.31,"alpha_t":0.12,"alpha_p":0.9025,"r2":30.8,"adj_r2":29.2,"betas":{"Mkt-RF":0.575,"SMB":-0.137,"HML":-0.024,"RMW":0.374,"CMA":0.346,"Mom":0.181},"tstats":{"Mkt-RF":8.11,"SMB":-1.2,"HML":-0.22,"RMW":3.71,"CMA":2.09,"Mom":3.81}}},"TLT":{"CAPM":{"n":261,"alpha_ann":2.71,"alpha_t":0.78,"alpha_p":0.4346,"r2":0.9,"adj_r2":0.5,"betas":{"Mkt-RF":-0.084},"tstats":{"Mkt-RF":-1.0}},"FF3":{"n":261,"alpha_ann":2.12,"alpha_t":0.67,"alpha_p":0.5043,"r2":7.2,"adj_r2":6.1,"betas":{"Mkt-RF":-0.043,"SMB":-0.097,"HML":-0.28},"tstats":{"Mkt-RF":-0.53,"SMB":-0.97,"HML":-2.86}},"FF5_MOM":{"n":261,"alpha_ann":1.77,"alpha_t":0.56,"alpha_p":0.5749,"r2":7.5,"adj_r2":5.3,"betas":{"Mkt-RF":-0.031,"SMB":-0.075,"HML":-0.326,"RMW":0.074,"CMA":0.094,"Mom":-0.003},"tstats":{"Mkt-RF":-0.37,"SMB":-0.74,"HML":-2.21,"RMW":0.56,"CMA":0.54,"Mom":-0.04}}},"GLD":{"CAPM":{"n":261,"alpha_ann":9.23,"alpha_t":2.46,"alpha_p":0.0139,"r2":0.6,"adj_r2":0.2,"betas":{"Mkt-RF":0.089},"tstats":{"Mkt-RF":1.27}},"FF3":{"n":261,"alpha_ann":8.6,"alpha_t":2.3,"alpha_p":0.0214,"r2":2.4,"adj_r2":1.3,"betas":{"Mkt-RF":0.133,"SMB":-0.166,"HML":-0.129},"tstats":{"Mkt-RF":1.75,"SMB":-1.32,"HML":-1.3}},"FF5_MOM":{"n":261,"alpha_ann":7.61,"alpha_t":2.09,"alpha_p":0.037,"r2":4.1,"adj_r2":1.8,"betas":{"Mkt-RF":0.147,"SMB":-0.097,"HML":-0.2,"RMW":0.304,"CMA":0.068,"Mom":-0.036},"tstats":{"Mkt-RF":1.82,"SMB":-0.73,"HML":-1.41,"RMW":2.41,"CMA":0.33,"Mom":-0.46}}}},"biotech_stats":{"SPY":{"cagr":10.72,"vol":19.26,"sharpe":0.54,"max_dd":-55.2,"uw_days":1223,"corr_spy":1.0},"XLV":{"cagr":10.73,"vol":16.97,"sharpe":0.59,"max_dd":-39.2,"uw_days":849,"corr_spy":0.79},"IBB":{"cagr":10.9,"vol":23.79,"sharpe":0.48,"max_dd":-39.8,"uw_days":1210,"corr_spy":0.71},"XBI":{"cagr":11.78,"vol":30.65,"sharpe":0.46,"max_dd":-63.9,"uw_days":1456,"corr_spy":0.64}},"etf_bp":{"SPY":[-224,209,-183,-187,322,15,383,-94,80,-237,440,-19,240,57,165,126,-301,26,45,218,270,315,199,134,150,-196,116,443,339,-146,-313,128,387,136,-387,-113,-605,-258,-89,477,151,-836,-90,155,-942,-1652,-696,98,-821,-1074,833,993,585,-7,746,369,355,-192,616,191,-363,312,609,155,-795,-517,683,-450,896,382,0,669,233,347,1,290,-112,-169,-200,-550,-694,1091,-41,104,464,434,322,-67,-601,406,118,251,254,-182,57,89,512,128,380,192,236,-133,517,-300,316,463,296,259,-352,455,83,70,232,206,-134,395,-138,236,275,-25,-296,562,-157,98,129,-203,226,-610,-255,851,37,-173,-498,-8,673,39,170,35,365,12,1,-173,368,203,179,393,12,99,141,64,206,29,201,236,306,121,564,-364,-274,52,243,58,370,319,59,-691,185,-880,801,324,181,409,-638,696,151,-167,195,221,362,291,-4,-792,-1249,1270,476,177,589,698,-374,-249,1088,370,-102,278,454,529,66,224,244,298,-466,702,-80,462,-527,-295,376,-878,23,-825,921,-408,-924,813,556,-576,629,-251,371,160,46,648,327,-163,-474,-217,913,457,159,522,327,-403,506,353,121,234,210,-89,596,-241,269,-127,-557,-87,628,514,230,205,356,238,19,8,147,-86,-494,1051,526,-103,3,268,-33,-91,-489],"QQQ":[-631,-48,-175,-435,886,-332,761,-152,123,-150,610,-178,393,-214,209,-19,-724,-6,-431,477,464,475,343,-188,211,-168,52,558,315,48,-15,282,525,704,-676,-7,-1189,-483,187,798,593,-962,64,145,-1558,-1547,-1146,228,-229,-526,1032,1306,321,295,844,147,565,-305,635,520,-647,460,771,224,-739,-598,726,-513,1317,634,-17,476,283,316,-45,287,-122,-203,167,-507,-449,1040,-269,-61,842,641,505,-117,-704,362,100,519,89,-528,131,-47,267,34,302,254,358,-240,631,-40,483,496,355,293,-192,515,-273,-32,449,312,118,501,-76,264,455,-224,-208,722,-236,192,225,-248,456,-682,-221,1137,61,-159,-691,-157,685,-319,437,-228,715,105,221,-146,44,113,514,438,203,273,390,-232,406,207,-30,461,197,60,876,-129,-408,51,567,115,280,578,-28,-860,-26,-866,901,299,392,550,-823,759,233,-190,92,438,407,389,304,-606,-729,1497,660,629,735,1094,-578,-304,1123,490,26,-13,172,591,-120,626,286,422,-568,786,200,115,-875,-448,467,-1360,-159,-891,1255,-513,-1054,400,554,-901,1064,-36,949,51,788,630,386,-148,-508,-207,1082,559,182,528,127,-437,615,647,-168,110,262,-86,535,45,216,-270,-759,140,918,639,242,95,538,478,-156,-67,123,-234,-484,1569,1057,-15,-657,418,332,-666,-819],"IWM":[-406,164,-283,-566,646,408,658,-200,9,-393,575,-70,844,32,491,30,-568,-4,-286,300,64,588,241,37,169,-66,98,162,437,-144,-700,213,190,285,-689,-64,-653,-293,-67,455,458,-753,367,358,-775,-2096,-1193,481,-967,-1198,776,1539,340,181,917,293,556,-649,312,792,-373,448,823,568,-754,-774,673,-744,1245,415,349,803,-37,554,252,264,-179,-240,-341,-889,-1115,1510,-38,52,715,257,248,-162,-658,505,-152,354,326,-217,55,362,624,100,466,-35,393,-82,733,-316,649,242,396,202,-277,478,-75,-375,79,527,-605,483,-593,659,11,289,-328,595,177,-256,224,78,-110,-631,-494,562,326,-503,-858,-22,801,167,224,-2,587,178,107,-460,1106,288,28,193,3,115,-197,337,85,-126,630,73,294,-40,256,-384,122,98,616,61,165,431,-232,-1099,173,-1197,1132,518,-209,340,-785,698,68,-493,204,272,407,279,-310,-885,-2148,1385,659,343,292,548,-326,220,1824,865,485,620,140,179,27,187,-363,220,-288,425,-433,227,-953,103,116,-990,19,-837,1056,-200,-966,1116,220,-651,982,-172,-485,-179,-82,807,611,-508,-585,-691,920,1213,-390,563,349,-685,504,-112,1034,-169,71,-142,1107,-837,250,-522,-685,-232,524,552,167,719,318,176,102,-71,548,68,-496,1208,448,370,-308,94,-521,52,-374],"IEF":[87,-137,-40,252,184,48,-219,200,-175,-124,63,137,-70,-10,-136,-63,-11,23,168,176,121,54,131,-128,-40,206,-14,61,-139,-47,226,226,9,108,405,5,336,124,134,-242,-178,115,72,153,-14,-86,775,516,-389,-73,331,-275,-208,-56,83,76,112,-14,202,-440,237,33,-106,165,293,305,91,336,0,-1,-90,-343,-2,-21,-15,184,251,-50,317,465,224,-129,58,199,86,-110,-159,251,287,-41,140,-12,-35,-40,98,-94,-129,113,29,153,-310,-255,-35,-142,185,78,-88,-209,306,36,-56,76,183,-22,-22,188,-105,154,129,13,430,-247,86,-63,-42,-163,152,8,158,-64,-43,-45,333,149,-7,-16,-10,309,25,-101,24,-149,-423,-12,22,72,8,111,83,-51,37,146,-144,-19,-28,18,-215,-93,116,-128,99,20,-53,101,-121,-30,133,280,65,-53,266,-52,305,122,4,395,-119,19,-69,-93,347,296,372,28,33,4,85,-97,33,-138,34,-24,-109,-236,-239,100,42,102,199,-39,-160,-44,109,-52,-211,-30,-406,-423,62,-86,296,-385,-473,-145,361,-149,358,-327,372,81,-144,-126,-65,-73,-314,-193,455,377,7,-208,73,-313,180,122,290,135,138,-339,102,-226,62,280,34,106,-124,160,-59,165,65,71,99,-76,-23,247,-232,-15,-2,25,-139,12,-335,310,21],"TLT":[357,-147,-45,387,314,216,-338,348,-361,-224,69,298,-134,111,-457,-275,-19,118,216,306,192,85,231,-270,-100,339,-170,90,-231,-101,332,179,23,182,535,-63,210,-46,214,-249,-269,265,-37,274,148,-186,1434,1365,-1307,-153,405,-695,-369,75,58,223,246,-262,121,-635,269,-34,-206,332,511,580,-95,839,-252,-447,-169,-370,-308,165,3,234,342,-232,441,967,1321,-383,199,344,-33,-260,-424,483,903,-168,382,-132,-253,-48,116,-249,-319,124,-42,468,-676,-327,-226,-134,65,143,-270,-187,630,52,73,210,295,-25,66,472,-211,282,297,325,982,-614,109,-343,-237,-407,455,-69,197,-41,-87,-30,557,309,-9,-74,81,693,210,-101,-151,-438,-821,-46,81,158,-66,157,189,79,-66,341,-232,-4,74,181,-326,-304,286,-209,200,65,-144,131,-286,-293,179,585,38,-138,557,-199,684,95,26,1105,-268,-111,-41,-320,769,663,638,122,-176,34,444,-505,77,-339,166,-123,-363,-573,-525,250,0,442,372,-34,-291,247,277,-201,-391,-163,-544,-942,-225,-127,243,-455,-824,-596,715,-262,764,-485,484,34,-302,22,-254,-314,-795,-546,992,869,-225,-225,78,-646,289,182,363,211,200,-545,199,-638,49,570,-120,-136,-321,266,-114,1,359,138,27,-266,-3,463,-423,-84,53,117,-447,73,-538,564,-1],"SHY":[-4,-26,2,52,40,25,-37,66,-30,-8,39,35,17,3,17,22,17,24,66,75,44,42,48,7,16,73,45,31,-7,47,90,105,55,48,179,30,165,103,25,-84,-35,25,43,47,78,110,111,56,-44,-15,50,-17,6,-9,11,41,24,14,60,-84,80,16,-27,30,45,42,19,24,12,22,-20,-16,13,-12,-13,53,36,0,29,34,-10,3,5,5,8,-14,-8,20,6,-10,22,1,2,-7,2,2,1,6,3,7,-13,-10,16,-10,22,7,9,-18,20,4,-11,11,18,-8,-8,19,-7,26,11,-29,63,-29,25,3,4,3,4,-5,30,-14,-26,-15,65,11,14,4,-12,60,-5,-23,13,-5,-47,7,11,4,6,19,7,-8,19,20,-19,-9,-22,-2,-29,-10,25,-23,35,4,-6,35,-14,15,38,76,25,9,63,18,72,46,-6,78,-13,31,-5,16,58,88,124,27,-8,2,9,-2,0,-5,2,4,2,-6,-6,6,6,-17,17,-3,-10,-34,-6,-21,-69,-43,-140,-50,60,-59,41,-81,-119,-13,69,12,78,-81,165,24,-38,-49,30,41,-8,33,105,110,32,-39,34,-44,72,54,118,89,77,-62,30,25,38,74,44,81,-25,59,-9,89,29,33,44,29,21,53,-47,19,8,6,16,17,-55,92,15],"GLD":[-361,310,-163,124,-392,430,-143,135,760,-64,582,505,993,-111,362,1203,-132,-467,315,-138,-453,129,689,-183,256,255,-111,205,-231,-194,237,111,1051,695,-165,665,1084,523,-600,-416,92,452,-144,-929,411,-1614,1257,773,554,145,-254,-333,1023,-522,238,5,584,372,1279,-720,-126,327,-44,588,305,236,-509,571,478,368,211,244,-638,600,160,894,-179,-243,842,1227,-1106,587,167,-1066,1140,-296,-132,-15,-634,235,84,494,467,-294,-47,-243,-51,-509,95,-756,-620,-1106,743,520,-478,-34,-551,-379,342,627,-314,49,-305,632,-363,38,-618,-305,-49,131,869,-591,-215,-17,56,-152,-662,371,-180,228,-675,-45,541,1093,-84,511,-614,897,198,-326,69,-294,-836,-191,542,318,-43,173,-12,-216,231,420,-337,-75,36,211,323,-208,63,-95,-120,-361,-224,-214,-66,212,34,494,289,-61,-160,-66,176,800,1,791,-339,256,-321,366,450,-64,-22,726,259,274,1079,-32,-417,-52,-541,701,-322,-626,-114,356,768,-715,253,-8,-322,148,-69,330,-168,612,127,-207,-326,-157,-259,-294,-289,-178,849,293,576,-537,792,86,-134,-222,229,-128,-476,737,253,128,-142,46,867,299,162,-13,537,209,509,430,-312,-141,679,182,945,542,-6,41,-61,499,1176,356,537,217,1227,872,-1105,-154,-154,-1168,86,993,-675,-658,-852],"XLV":[-311,301,-56,348,126,-53,226,-35,-55,-306,122,346,129,115,-128,-310,-210,3,546,285,153,33,-12,105,305,-232,20,731,172,-335,-476,229,312,187,128,-283,-456,-267,-454,99,191,-423,448,207,-743,-1148,-632,719,-121,-1239,601,-12,682,237,593,269,62,-209,930,183,68,38,267,-389,-651,-182,131,-165,906,223,-289,460,57,313,181,643,247,-112,-397,-211,-449,577,95,297,320,106,448,-27,-363,571,100,117,381,-22,52,-36,760,126,621,300,165,-59,716,-353,321,431,472,74,94,622,-126,-63,287,212,13,484,44,526,348,-140,130,429,64,-109,450,-39,296,-796,-570,772,-32,172,-772,-36,271,297,224,91,487,-324,-51,-659,206,72,229,634,-48,153,77,457,82,175,91,-76,291,-55,656,-449,-292,106,18,165,655,433,295,-678,808,-935,481,108,48,-271,-222,659,-162,-59,-11,513,500,348,-267,-659,-389,1259,329,-244,546,259,-218,-362,795,380,140,-210,403,393,187,230,492,232,-552,512,-306,902,-686,-97,574,-489,149,-261,324,-577,-254,961,472,-188,-183,-464,220,314,-427,426,107,-70,-296,-326,544,433,293,316,238,-501,240,182,266,506,-166,-464,37,-625,676,140,-158,-379,-557,211,-323,537,173,365,929,-139,-4,353,-811,-42,238,662,245,492,-87,977,-8],"IBB":[-552,-413,-695,-13,509,180,1193,34,97,-358,333,69,397,473,-206,-574,-573,-68,-166,315,5,783,65,-290,267,-327,-188,810,-66,-390,-234,362,500,435,-271,-366,-367,-251,-60,243,242,-312,1569,-337,-529,-1223,-849,872,-45,-1083,520,-130,327,759,823,-60,393,-981,685,436,177,255,649,32,-1096,-457,453,-302,1040,355,-213,689,32,102,579,728,178,-247,-259,-740,-297,523,404,212,1116,264,358,170,-174,563,296,192,480,-752,522,-103,609,152,821,774,417,-309,1377,-207,819,-204,917,129,830,753,-1060,-260,406,744,-241,1025,-104,840,245,-18,603,492,177,-284,940,109,368,-1060,-1130,730,274,119,-2107,-485,270,274,441,-796,1247,-295,308,-1132,677,-314,478,689,-123,149,-399,857,291,447,11,-582,50,156,685,-526,-124,-289,463,141,607,489,-18,-1465,483,-1161,1375,278,-72,-481,-605,921,-315,-258,-327,788,1147,82,-556,6,-534,1509,866,155,-170,92,-9,-354,1099,454,604,-231,-397,271,-174,772,130,392,-609,-129,-337,-101,-1360,-439,345,-1048,2,85,548,-211,-357,994,617,-377,401,-686,161,105,-324,54,185,-46,-487,-704,638,1244,-108,183,37,-751,548,252,780,14,-160,-365,90,-656,488,-118,-658,-103,-384,394,494,411,451,1040,907,-281,217,171,-365,-9,207,1048,-199,1215,71,336,86],"XBI":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,-542,-493,-598,209,-194,338,-200,1126,-37,-865,355,82,17,891,228,-511,-110,1067,426,439,20,-221,-559,-419,-32,435,734,-280,2010,-702,-653,-1104,-824,926,-159,-1230,404,-569,371,788,906,-212,-76,-1303,750,692,306,186,646,67,-1031,-436,601,-443,1319,29,-44,641,-201,123,671,1051,197,-283,-268,-1124,-576,1109,-129,175,1538,33,468,109,-111,998,159,-150,551,-1027,602,-86,817,-120,636,594,496,-607,1756,-270,837,-787,966,-19,1537,899,-1279,-965,277,1686,-506,1077,-335,989,491,397,707,750,517,-850,1543,609,127,-1306,-1586,704,849,-268,-2799,-524,798,439,764,-676,1477,-319,1037,-1530,1161,-553,965,818,-121,303,-522,1416,128,724,331,-338,-54,206,1002,-322,-285,-85,884,61,11,509,-419,-1748,321,-1211,1652,663,157,-590,-676,1041,-231,-620,-512,706,1472,156,-630,7,-1316,2060,1089,812,-234,227,-26,120,1812,582,859,-319,-832,72,-624,570,-886,764,-537,-72,-684,-371,-1655,-385,6,-1786,-684,798,924,317,-523,357,179,-74,711,-681,-801,524,464,-85,131,-604,-780,-930,1403,1825,-208,1257,-359,-1082,533,415,685,222,-241,-179,267,-959,290,-427,-857,228,-453,473,329,489,1155,1249,927,-67,231,210,28,282,408,1589,-710,1054,-297,-108,54],"MTUM":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,31,-83,598,-356,301,557,315,268,-232,672,-342,-99,407,207,-104,460,-67,230,375,-81,-69,543,-105,-104,336,-34,379,-600,-189,732,53,-13,-381,-128,531,-63,245,295,268,-149,49,-194,-59,110,315,380,205,258,477,35,348,147,281,504,280,12,822,-146,-345,50,345,-7,176,587,92,-986,142,-751,646,339,212,226,-220,612,180,27,-114,65,329,170,374,-719,-1153,1170,587,432,702,948,-380,-419,1063,344,159,-59,-119,706,-106,186,92,412,-347,859,-395,-48,-903,-268,477,-1268,-60,-639,517,-199,-595,1255,347,-393,-55,-404,43,240,-483,688,173,31,-482,-162,923,476,558,1000,291,-547,536,454,-200,335,295,-17,697,-410,590,-32,-722,371,1045,400,40,101,547,-87,-156,29,223,-115,-504,1833,1121,868,-1261,26,587,-1047,-1340],"VLUE":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,730,-253,496,-304,274,473,330,216,-356,397,190,81,154,262,-81,290,-157,147,253,53,-412,593,-94,67,92,-165,32,-578,-287,730,-68,-187,-868,181,601,75,147,-121,453,124,65,-119,709,208,127,457,-110,22,-12,118,198,21,348,261,416,172,436,-330,-227,39,198,-107,341,361,-20,-591,-59,-1105,984,189,-95,342,-960,957,160,-452,485,284,370,327,-378,-964,-1832,1108,346,38,105,385,-209,-107,1643,290,330,691,725,178,285,-160,-69,77,-352,248,-95,784,-197,-215,29,-575,391,-1101,586,-357,-1060,1310,574,-618,718,-404,-34,-109,-367,698,373,-291,-324,-360,823,758,-85,252,602,-680,313,-5,399,41,173,-130,646,-718,416,105,-345,-383,432,653,-23,596,506,429,250,290,764,245,-529,1750,1859,121,-434,544,-129,-182,-897],"QUAL":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,-208,381,486,411,229,-419,489,-47,75,233,59,-76,435,-77,267,229,-56,-173,602,-157,17,152,-185,288,-541,-130,865,44,-172,-462,60,591,-40,107,48,305,-22,-10,-204,301,200,116,469,-5,62,149,56,102,47,265,292,360,125,457,-291,-130,-131,270,0,371,373,107,-757,92,-847,825,436,253,379,-658,707,138,-178,185,221,446,284,-68,-833,-1139,1228,562,19,495,686,-315,-259,1129,371,-283,320,498,480,101,336,338,283,-645,771,-61,350,-695,-411,396,-828,-17,-905,921,-514,-976,829,771,-562,715,-275,480,171,72,643,378,-44,-507,-148,865,469,228,650,277,-450,559,324,60,349,116,-161,503,-360,296,-98,-567,-89,454,348,71,262,319,93,91,58,191,121,-617,805,398,201,-5,150,4,11,-286],"USMV":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,15,307,131,211,257,131,-217,363,194,-17,158,-111,34,-86,499,276,496,278,-235,-42,368,-326,254,472,132,127,-304,439,85,133,115,124,-142,398,-78,425,356,4,-49,365,-75,-58,102,-223,402,-453,-62,599,-21,50,-139,104,593,-36,158,449,147,-196,-65,-275,61,243,126,454,12,140,200,-35,202,76,52,195,308,24,349,-425,-26,21,100,170,329,306,124,-405,323,-669,565,383,271,218,-161,498,167,159,98,-23,139,177,235,-874,-1130,937,432,-111,457,273,-167,-325,809,231,-273,-38,561,399,88,172,355,188,-499,551,-205,684,-598,-306,558,-534,4,-413,513,-316,-707,770,572,-375,153,-350,345,148,-322,445,139,-64,-283,-87,641,277,217,209,314,-374,292,177,367,492,44,-145,507,-566,356,285,-62,-120,105,74,-134,178,132,-206,231,-82,88,297,-479,205,207,17,152,367,-370,563,-135],"XLK":[-564,15,-195,-353,694,-129,567,-95,24,-230,632,-307,335,23,226,-131,-650,-49,-261,702,403,395,284,-54,202,-270,100,472,504,-12,-20,192,378,530,-754,199,-1279,-473,116,625,651,-937,-244,179,-1245,-1612,-841,159,-474,-381,1118,1044,232,364,818,162,463,-125,553,580,-859,348,684,126,-748,-540,745,-561,1166,578,-164,556,318,219,-155,261,-105,-248,43,-531,-307,1021,-150,-23,621,710,451,-113,-634,326,184,420,153,-636,90,-39,191,78,258,175,279,-289,373,-104,253,502,309,353,-257,439,43,28,376,187,169,328,-52,160,481,-218,-351,799,-344,275,186,-411,285,-552,-137,1051,71,-208,-371,-65,882,-503,489,-138,710,116,210,-75,17,226,356,453,223,201,395,-281,446,292,82,651,141,55,704,-41,-373,6,678,-26,209,660,-2,-800,-196,-838,694,691,477,636,-866,894,350,-154,157,390,537,432,399,-730,-858,1374,718,695,568,1188,-534,-500,1138,554,-84,137,184,519,-93,689,389,356,-584,818,445,325,-684,-488,335,-1102,-69,-926,1345,-621,-1197,765,633,-821,926,41,1086,-12,892,605,258,-151,-648,5,1290,418,270,470,79,-576,708,784,-328,70,265,-156,517,-35,-74,-229,-829,169,997,985,376,-11,753,668,-481,75,-6,-356,-410,2002,1976,-14,-796,636,508,-830,-1321],"XLY":[-428,-53,-117,-636,618,-43,567,-329,-284,-203,399,-86,178,72,59,128,-167,-18,-332,198,637,647,126,217,287,-299,-47,237,301,-175,-592,62,-88,-49,-546,-495,-37,-387,-179,238,273,-1153,18,691,-820,-1763,-1084,607,-1062,-908,1270,1852,-73,25,949,352,535,-237,671,459,-289,557,781,603,-704,-972,793,-398,1102,554,252,410,-61,600,-58,384,-27,-22,-139,-525,-690,1193,-72,131,589,453,472,115,-550,194,-55,462,308,-154,317,45,567,160,438,304,277,82,527,-285,542,459,345,228,-600,640,-287,-136,288,194,-127,445,-277,211,545,89,-299,854,-48,-5,131,55,489,-653,-59,904,-23,-284,-518,45,670,13,5,-114,456,-130,-27,-242,480,4,421,182,213,240,110,-126,193,-186,82,212,507,246,924,-347,-238,238,199,362,180,510,53,-1010,248,-796,987,131,366,546,-760,782,128,-94,127,12,132,276,-8,-757,-1491,1888,651,307,727,955,-186,-273,1000,243,76,-53,446,646,-340,346,105,178,-214,1209,164,15,-953,-407,443,-1196,-512,-1083,1844,-450,-821,111,149,-1139,1513,-213,306,-112,254,1223,231,-174,-553,-552,1097,613,-441,789,-6,-450,20,388,279,-20,730,-174,1291,111,349,-698,-831,-10,838,187,189,466,359,12,-145,120,147,-356,-656,860,213,-278,-101,43,-644,601,183],"XLC":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,-216,149,-10,-604,-224,-799,1175,-46,203,706,-595,477,317,-246,21,222,383,226,52,-584,-1260,1365,744,24,757,883,-590,-34,1047,335,-89,701,263,645,95,295,177,391,-628,24,-614,328,-480,-744,74,-1413,190,-960,387,-353,-1175,67,685,-660,1477,-287,865,333,391,473,570,-154,-295,-130,780,440,443,459,318,-465,694,315,15,178,384,181,691,-136,575,-37,-516,-105,624,729,-103,371,664,-301,51,235,200,-169,-579,510,-70,-716,104,297,-11,-998,549],"XLF":[-216,-67,-380,18,295,125,156,-164,86,305,477,2,88,213,29,433,-377,-46,229,118,403,234,71,376,93,-305,-47,387,240,-402,-907,258,244,-172,-809,-583,73,-1136,-294,700,-695,-1745,676,-97,-625,-2192,-1848,37,-2620,-1775,1708,2179,1398,-179,887,1299,195,-596,434,-141,-153,353,890,132,-916,-573,652,-782,606,146,-69,1070,282,274,-248,-6,-330,-275,-358,-959,-1139,1431,-511,213,815,498,739,-234,-920,500,14,341,326,199,-88,465,604,121,387,269,610,-157,535,-512,282,331,442,225,-366,304,333,-170,150,242,-145,424,-40,289,235,187,-696,582,-62,8,195,-46,340,-706,-281,627,199,-236,-885,-290,716,360,189,-323,346,385,-280,228,1403,376,26,528,-296,-84,-119,651,170,-155,513,286,346,189,656,-293,-416,-44,-98,-175,511,136,-222,-471,263,-1113,890,224,-256,898,-717,665,236,-471,454,250,505,261,-266,-1125,-2104,946,272,-52,385,429,-342,-87,1685,631,-180,1161,585,649,477,-304,-46,515,-184,727,-571,336,3,-138,-13,-994,278,-1086,719,-196,-766,1192,686,-522,690,-230,-955,317,-425,662,481,-269,-309,-244,1094,525,309,408,481,-418,317,-88,640,457,-56,256,1046,-546,650,138,-420,-211,451,312,0,309,11,-278,183,306,-243,-376,-351,559,-106,430,621,135,-714,582,0],"XLI":[-280,116,-4,-365,317,-263,381,-236,168,-143,582,47,29,311,442,216,-171,-13,-568,113,382,282,245,49,209,-112,81,464,519,3,95,3,474,-129,-284,-13,-552,-203,363,294,88,-1203,79,274,-1207,-1825,-822,233,-1200,-1703,882,1807,335,-170,874,477,583,-399,878,167,-148,533,869,426,-912,-688,1043,-693,1153,288,134,748,393,212,223,273,-276,-55,-687,-657,-931,1437,141,25,732,279,98,-110,-632,337,39,154,112,-11,175,282,575,222,237,-74,502,-154,591,-248,587,476,366,422,-427,406,96,134,192,47,-413,423,-115,388,308,-2,-355,535,-255,-25,32,-265,30,-540,-220,878,87,-257,-570,426,697,124,-43,71,362,95,19,-200,909,31,186,391,-77,197,178,135,29,22,418,75,417,211,537,-386,-269,-279,307,-339,739,23,218,-1087,381,-1066,1143,637,-115,397,-764,792,52,-265,301,113,450,-20,-44,-990,-1863,881,539,197,441,848,-68,-144,1603,101,-427,689,899,353,313,-228,94,111,-608,680,-356,540,-479,-84,344,-761,-46,-737,950,-283,-1043,1389,781,-299,371,-86,62,-117,-315,1125,289,-198,-595,-298,883,707,-96,718,442,-352,164,-99,492,282,336,-119,759,-803,500,-146,-356,11,884,361,304,0,188,54,-88,128,665,707,-844,795,-83,725,-291,-262,-440,25,-266],"XLE":[339,1678,-191,-541,279,698,709,639,629,-904,150,180,1461,-923,424,504,-278,254,335,-508,-366,427,858,-282,-92,-205,629,513,778,130,1,120,740,254,-421,828,-1229,927,-234,1038,520,316,-1591,34,-1493,-1880,-218,-450,-178,-1234,376,782,1289,-655,535,109,584,247,284,88,-440,301,282,416,-1145,-593,837,-490,1000,567,586,932,718,737,188,92,-419,-192,146,-1022,-1442,1914,166,-204,226,593,-381,-71,-1068,481,494,270,312,-203,-122,102,830,44,254,-131,285,-227,526,-103,211,420,6,287,-580,512,211,525,167,551,-347,218,-775,-353,-869,-21,-456,459,-116,657,-519,-348,-769,-425,-719,1116,-1,-1052,-350,-280,1017,906,-93,272,-126,168,369,-282,847,173,-321,-209,-149,-295,-354,-11,262,-548,1018,-83,175,527,358,-1083,172,949,299,57,155,-348,245,-1133,-156,-1244,1121,230,213,-2,-1110,940,-159,-833,393,-209,160,603,-1099,-1529,-3437,3076,200,-110,-481,-105,-1461,-411,2799,448,375,2246,297,67,571,423,-832,-200,893,1033,-501,298,1877,707,934,-169,1603,-1707,966,265,-956,2497,128,-305,281,-694,1,278,-1003,691,777,165,240,-575,-72,8,-51,327,1049,-94,-34,-141,226,-207,-302,90,783,-958,231,383,349,-1386,128,487,283,365,-32,-135,263,-30,1418,954,1027,-263,-563,-497,1213,741,-327,1385,-1302],"XLB":[-306,788,-266,-713,-64,-200,553,-419,77,22,766,286,482,-214,466,355,-403,52,-374,301,-1,601,435,63,405,268,236,150,590,-53,-267,-68,805,416,-504,107,-420,230,-141,533,520,-582,-324,-156,-1548,-2240,-1069,-58,-739,-802,1536,1558,584,-454,1287,237,422,-517,1077,207,-864,451,792,21,-953,-733,1283,-303,775,616,112,1004,8,265,175,212,-274,-40,-345,-702,-1648,1734,20,-228,1099,-56,38,-81,-777,491,-128,232,377,-209,186,319,394,-136,221,94,190,-411,555,-12,443,419,130,490,-472,690,83,82,296,161,-199,386,-141,-240,157,-56,-183,797,-490,336,38,-395,-504,-564,-742,1343,99,-434,-1071,782,757,511,-34,-78,507,-27,-116,-209,682,18,455,56,62,126,2,185,154,79,370,387,95,213,400,-527,-415,12,205,28,286,-77,-180,-918,380,-689,560,319,125,351,-818,1156,-27,-283,318,-2,318,286,-617,-852,-1400,1519,688,218,712,436,151,-72,1236,248,-242,412,759,538,508,-526,208,189,-719,760,-55,758,-680,-127,612,-354,118,-1386,615,-348,-930,893,1170,-552,897,-333,-100,-14,-687,1101,344,-330,-478,-317,835,452,-389,651,647,-459,327,-306,434,232,268,-310,149,-1076,553,-3,-267,-243,292,222,-9,519,-242,-441,435,198,864,840,-602,300,-62,-25,-79,448,-715,830,-290],"XLP":[117,-13,-88,-104,233,-193,321,-175,141,-47,91,12,17,86,82,97,21,184,157,387,-5,177,-85,251,203,-154,207,281,135,-199,-285,236,459,154,275,-83,-556,-26,324,-75,304,-570,243,270,-125,-1261,-21,2,-721,-808,425,427,509,20,666,122,331,145,368,-22,-102,317,377,-107,-463,-253,580,-185,604,319,-156,440,-147,291,125,535,251,-266,-128,19,-330,465,277,277,-142,375,310,29,-117,364,247,-48,176,-123,184,-208,564,331,493,294,-217,-30,434,-454,137,641,156,69,-517,390,219,274,181,-25,-332,461,59,355,554,-94,-97,414,-194,-76,87,-183,569,-596,39,570,-92,292,53,32,474,-143,69,536,-82,-59,-155,-77,-420,300,170,477,-42,110,265,-225,69,-110,-72,-165,558,225,163,-763,-91,-414,-157,457,396,39,99,200,227,-891,514,178,382,285,-364,522,234,217,175,-42,137,241,32,-821,-553,696,166,-22,692,459,-167,-287,747,165,-498,-123,850,186,177,-54,220,105,-414,350,-135,1045,-148,-141,178,231,-408,-235,320,-185,-813,901,612,-273,-109,-232,422,365,-616,279,213,-395,-479,-138,413,271,124,210,332,-113,244,-24,166,599,113,-347,387,-482,47,519,-118,20,122,-157,-147,125,-232,-267,405,-134,751,778,-841,284,-166,89,238,-8,-453,1094,322],"XLU":[212,214,111,309,-7,595,225,65,423,-640,-16,86,242,131,-463,159,163,229,480,275,-145,530,265,85,-35,530,359,491,46,-475,-399,158,384,666,66,-18,-735,-411,161,511,359,-75,-644,-110,-1098,-1300,419,-240,-17,-1253,190,117,356,537,376,100,138,-320,483,547,-480,-132,269,263,-552,-70,747,145,289,108,-303,311,121,123,23,405,214,-14,-93,217,22,366,103,333,-361,61,136,177,56,411,251,-414,117,140,-428,-2,475,232,537,596,-905,89,433,-499,115,377,-193,91,298,345,335,422,-109,444,-680,492,-187,803,117,357,233,-639,-100,-47,63,-598,610,-348,292,106,-213,212,494,194,798,-242,151,763,-67,-554,36,90,-542,490,126,527,-14,76,414,-271,242,329,-276,390,269,-606,-311,-388,380,204,-111,281,160,129,-65,198,354,-399,348,411,279,93,-78,319,-13,509,425,-76,-187,329,675,-986,-1000,334,424,-467,780,-260,108,505,74,62,-88,-610,1055,418,-234,-221,433,390,-609,474,-170,969,-326,-191,1035,-430,431,-490,545,53,-1128,194,696,-49,-200,-592,491,191,-587,160,249,-613,-564,129,514,186,-297,106,659,166,896,-554,682,481,660,-108,378,-797,289,172,24,6,383,37,491,-158,412,217,172,-509,131,1036,-318,209,-519,272,-218,-478,-592,1012,41]},"rf_bp":[18,19,24,23,23,26,25,31,28,30,32,32,33,33,40,34,40,41,38,44,37,42,40,38,39,37,42,38,40,38,39,38,29,35,27,24,23,17,10,11,14,15,14,14,9,6,2,0,1,2,2,1,1,2,2,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,2,2,2,3,2,2,2,2,3,2,3,4,4,4,4,7,6,8,8,8,9,8,9,10,10,12,12,14,14,16,16,16,18,16,20,19,18,20,18,20,20,20,17,18,17,15,15,12,13,13,11,2,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,2,4,6,8,12,18,24,26,30,34,35,35,34,42,36,44,42,41,47,41,46,43,41,42,41,41,45,45,39,44,43,37,40,34,35,33,31,34,34,35,33,36,34,32,34,28,31,28,27,31,30,28,30,32,30,32,35,29],"ff_bp":{"Mkt-RF":[-275,188,-193,-260,365,58,392,-120,48,-204,361,-24,303,-30,147,73,-356,-34,-77,203,184,322,170,85,138,-196,71,349,324,-196,-372,94,322,179,-480,-87,-632,-309,-94,461,187,-843,-75,153,-935,-1720,-774,177,-809,-1014,901,1017,520,42,774,333,408,-255,558,274,-335,339,630,200,-790,-557,692,-477,955,387,59,682,198,348,46,290,-127,-174,-235,-596,-757,1134,-27,75,505,440,311,-84,-617,390,79,254,273,-176,78,118,557,129,403,156,281,-120,565,-271,377,417,312,280,-330,468,41,-19,204,261,-203,424,-196,251,256,-5,-309,614,-109,60,138,-154,157,-602,-306,775,57,-215,-574,-7,695,91,178,-3,394,49,27,-201,485,181,194,355,17,108,107,78,188,18,249,225,312,106,558,-364,-235,29,263,49,320,346,6,-764,171,-955,836,342,110,397,-692,699,122,-255,142,207,387,276,-9,-815,-1335,1358,559,244,583,762,-364,-208,1244,463,-7,281,316,497,29,273,134,295,-440,663,-158,324,-615,-228,308,-941,-33,-840,957,-377,-934,786,469,-638,660,-257,249,63,33,646,321,-236,-523,-315,888,485,73,507,284,-465,432,280,122,161,173,-100,649,-316,280,-243,-639,-84,606,486,198,184,339,196,-13,-36,103,-118,-518,995,491,-107,-61,256,-107,null,null],"SMB":[-114,-32,-141,-399,276,322,277,-94,-31,-150,90,-25,583,-46,334,-79,-290,-24,-360,45,-139,197,62,-81,2,133,14,-208,33,70,-307,-34,-245,-5,-291,19,-59,-62,64,-120,301,116,373,327,37,-304,-397,330,-212,-117,61,708,-227,228,230,-10,272,-485,-276,614,40,149,183,496,8,-242,4,-306,365,73,354,97,-231,165,256,-53,-72,6,-111,-309,-349,325,-30,-29,202,-167,-48,-50,-8,90,-281,43,57,-83,40,191,42,-24,88,-225,203,154,176,-3,265,-150,144,-44,60,13,-113,-407,-186,306,-419,29,-366,363,-230,283,-95,39,308,-300,83,292,-458,29,-280,-206,329,-295,-344,87,101,123,-62,42,249,168,181,-404,697,44,-144,-229,75,42,-299,254,-164,-183,476,-191,-37,-105,-321,34,361,89,471,77,-191,67,-249,-436,-81,-283,288,173,-354,-111,-151,19,-182,-325,29,25,39,99,-437,8,-818,257,192,195,-319,-89,-1,467,712,493,681,450,-84,-316,127,-30,-455,-66,112,-270,-170,-78,-401,286,-211,-35,-3,133,181,149,-98,182,-275,-20,440,58,-689,-257,-43,127,288,-366,-176,-403,-18,725,-569,-83,-120,-258,58,-433,833,-357,-91,-86,463,-382,-123,-488,-147,-183,-77,-8,-12,482,-217,-135,148,-20,326,64,67,46,-265,436,-9,-52,-460,null,null],"HML":[210,144,208,9,-61,286,-78,134,78,43,-119,15,99,-31,61,226,238,85,262,-195,7,-33,3,275,-68,-9,-89,-144,-58,-104,-371,-189,-213,-282,-109,-48,402,-71,34,-99,-157,-249,521,151,565,-192,-621,2,-1101,-659,347,537,43,-278,489,760,115,-417,-33,-11,33,318,219,296,-248,-473,-49,-173,-302,-246,-90,356,61,118,-184,-244,-185,-20,-90,-243,-153,6,-52,154,-93,42,119,-77,-95,55,-6,125,163,352,-87,352,101,18,-21,46,271,-4,57,-273,-118,122,19,0,-199,-35,490,122,-10,-71,-8,-58,-147,-167,-313,211,-348,-175,-38,181,-110,-80,-416,275,55,-46,-43,-257,208,-61,123,322,-162,-149,-127,317,-122,410,832,350,-274,-152,-333,-208,-382,151,-23,-213,315,13,-9,5,-132,-110,-21,53,-314,-233,47,-393,-168,343,34,-188,-40,-266,-416,213,-236,-72,50,-477,676,-192,-200,173,-622,-382,-1383,-134,-500,-217,-144,-302,-272,425,209,-168,322,720,735,-102,704,-786,-180,-23,512,-53,-37,325,1286,306,-190,618,844,-600,-413,18,3,797,148,134,-394,-80,-905,-12,-779,-13,406,-115,150,22,166,487,-237,-343,416,-45,-133,-336,557,-113,-273,91,38,-297,176,484,287,-329,-281,-143,-134,437,-105,-318,376,240,380,280,329,-137,-231,358,211,-354,-155,null,null],"RMW":[282,136,46,103,-104,90,-119,-196,26,-70,-79,18,-66,-54,3,174,87,132,162,-181,78,-12,20,-65,19,-52,55,118,147,49,27,-126,-49,-32,176,89,210,107,87,184,94,497,-140,182,223,273,465,11,32,105,-257,132,-94,-139,-26,-285,115,422,90,71,-108,-29,-61,61,130,-10,16,60,-19,128,32,-342,-64,-183,173,112,192,227,269,341,199,-225,194,106,-206,-36,-61,130,203,-106,103,-150,-130,-140,38,-172,-201,-59,27,39,-200,-28,-134,71,-54,275,26,-58,-391,-25,202,340,-9,-183,94,-64,120,-39,157,-121,158,-110,7,5,-175,35,31,66,180,95,-265,34,278,330,68,-285,-110,145,134,-184,-222,96,-17,126,-50,42,64,178,99,-227,-75,20,-154,92,319,73,-75,53,-42,-241,-198,83,154,-34,64,94,-62,-4,-67,15,94,157,-51,49,-13,53,182,43,-164,5,-119,-143,-161,276,96,14,38,427,-138,-77,-225,-197,-365,33,635,243,234,-214,550,-26,-192,171,719,488,77,-203,-150,341,155,176,80,-474,-134,328,629,35,-244,99,227,241,-178,231,-61,333,186,242,-372,-296,66,-202,133,116,320,55,26,75,19,-149,-227,188,-235,107,209,-283,129,-319,-25,-69,-201,-525,143,32,189,167,-203,-415,-816,-507,1107,-409,-322,null,null],"CMA":[-138,-17,134,-79,26,-45,-79,38,-61,-126,-109,20,-35,198,-44,-13,153,-13,84,210,46,32,-81,188,36,-64,-67,101,-124,6,-116,-57,-295,6,-36,-107,207,-98,47,-257,14,-69,99,67,172,146,244,-156,-124,-60,-204,33,-200,-36,308,328,34,-148,0,-6,50,142,174,174,-23,-158,204,-160,38,-38,179,317,81,84,-7,-86,-143,-142,-173,-27,15,-72,144,247,-148,-7,69,65,235,44,1,-85,157,252,81,80,152,60,141,42,-94,-6,58,-217,-132,89,6,8,-154,-54,192,93,-96,-191,51,-69,-59,21,14,90,-164,-175,-62,-62,-83,-154,-245,128,-58,62,-110,13,305,197,6,174,-254,190,-118,-39,2,28,370,-32,-107,-181,-96,-161,-167,1,-15,-238,164,-314,-10,179,-105,-236,8,124,-149,20,32,-254,137,356,39,22,-161,-150,-91,-219,175,-51,37,-62,338,-103,-114,119,-219,-253,119,-102,-316,55,97,-151,-193,-57,128,-6,497,-199,352,-272,301,-93,-58,-172,200,-154,170,429,773,303,321,592,395,-458,-685,134,-76,642,316,429,-441,-150,-210,285,-706,-155,50,-222,-86,-72,-122,119,-101,-228,104,-38,-298,-169,27,79,-25,102,-193,-120,-322,309,-46,-259,248,138,-200,197,-227,-407,64,40,184,504,-12,-380,-146,345,227,-201,108,null,null],"Mom":[312,343,43,-70,37,208,5,205,346,-127,29,80,253,-182,127,61,-367,155,-205,-337,-98,-24,-101,79,25,-131,259,-21,-34,47,294,-2,444,498,109,657,-778,613,425,-31,338,1273,-502,-450,78,784,726,-508,-216,434,-1180,-3436,-1254,540,-561,-911,-483,258,39,297,-531,370,358,319,-18,-270,177,-6,135,150,271,-300,-30,189,342,6,-58,182,17,-26,-236,-145,385,183,-801,-26,132,378,645,-111,300,-234,-114,7,53,-293,-177,124,191,19,-201,58,175,5,304,7,36,2,164,216,-327,-389,88,65,-20,84,64,-27,69,105,372,-287,272,-726,576,301,1004,-215,526,-329,230,333,148,-436,-504,-599,139,414,-338,-346,23,62,-474,-26,-92,-153,-96,51,149,-11,164,336,-134,424,-91,-157,406,360,-121,45,391,-229,-143,533,-10,-200,-142,175,-864,76,227,-291,756,-226,293,747,-674,13,-261,-224,602,-25,820,-561,15,-87,770,43,318,-310,-1260,-226,434,-799,-610,122,56,207,-218,263,143,331,96,-240,-243,162,292,498,252,106,-441,189,371,394,-171,494,-1621,52,-238,175,-88,-271,-399,390,25,169,259,-550,546,501,-32,-43,145,86,-236,486,-60,298,81,-30,101,-86,-264,501,225,-265,-94,-361,462,16,-172,-240,503,131,156,951,139,462,-1221,-560,670,null,null],"RF":[16,16,21,21,24,23,24,30,29,27,31,32,35,34,37,36,43,40,40,42,41,41,42,40,44,38,43,44,41,40,40,42,32,32,34,27,21,13,17,18,18,17,15,13,15,8,3,0,0,1,2,1,0,1,1,1,1,0,0,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,1,1,2,2,2,2,2,1,3,4,4,3,5,6,6,7,9,9,9,8,9,11,11,12,14,14,14,16,16,15,19,18,19,21,18,19,21,21,18,19,16,18,15,12,14,13,12,12,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,3,6,8,19,19,23,29,33,35,34,36,35,36,40,45,45,43,47,44,43,47,42,43,47,44,41,45,48,40,39,40,37,37,33,34,35,38,34,34,38,33,37,30,34,30,28,29,29,31,29,33,29,31,null,null]}};
+    const RAW_DATA = {
+      ...RAW_BP,
+      rf_dtb3_m_pct: RAW_BP.rf_bp.map(v => v === null ? null : v / 100),
+      etf_m_pct: Object.fromEntries(Object.entries(RAW_BP.etf_bp).map(([k, arr]) => [k, arr.map(v => v === null ? null : v / 100)])),
+      ff_m_pct: Object.fromEntries(Object.entries(RAW_BP.ff_bp).map(([k, arr]) => [k, arr.map(v => v === null ? null : v / 100)]))
+    };
+
+    const ETF_META = {
+      SPY: { cn: '标普500大盘', role: '核心股票基准', fee: '0.09%', desc: '打包美国前500大上市公司，赚企业长期盈利增长与分红，所有策略的阳性对照。' },
+      QQQ: { cn: '纳斯达克100', role: '科技成长引擎', fee: '0.20%', desc: '聚焦苹果、微软、英伟达等非金融科技巨头，增长猛但估值与波动弹性高于SPY。' },
+      IWM: { cn: '罗素2000小盘', role: '本土中小盘股', fee: '0.19%', desc: '美国第1001–3000名中小市值企业，对内需周期和融资利率敏感。' },
+      IEF: { cn: '7–10年美国国债', role: '经典债券减震器', fee: '0.15%', desc: '中期国债（久期约7.5年），衰退降息时往往上涨，是60/40组合里的主力减震器。' },
+      TLT: { cn: '20+年长期国债', role: '高久期利率敏感债', fee: '0.15%', desc: '超长期国债（久期约16.5年），对利率涨跌极度敏感，2022加息周期最大回撤达-48%！' },
+      SHY: { cn: '1–3年短期美债', role: '短债准现金', fee: '0.15%', desc: '波动小但仍有约1.9年久期，2022加息回撤-5.7%，因此严格无风险基准应改用3个月国库券DTB3。' },
+      GLD: { cn: '实物黄金 ETF', role: '通胀与危机保险', fee: '0.40%', desc: '对应金库实物金条，无利息现金流，但与股债相关性极低，擅长应对滞胀与信用动荡。' },
+      XLV: { cn: '标普医疗保健', role: '防御型医药龙头', fee: '0.09%', desc: '礼来、联合健康、强生、艾伯维等成熟大药企与医保龙头，盈利稳健、熊市抗跌。' },
+      IBB: { cn: '纳指生物科技(市值)', role: '商业化大型生科', fee: '0.45%', desc: '按市值加权，安进、福泰、再生元等已盈利大生科占主导，兼顾现金流与管线。' },
+      XBI: { cn: '标普生物科技(等权)', role: '中小临床研发药企', fee: '0.35%', desc: '上百家中小Biotech等权打包，大量处于临床烧钱期，像超长久期债券一样怕加息，且具二元爆发性。' }
+    };
+
+    const FACTOR_INFO = {
+      'Mkt-RF': {
+        title: '市场因子 Market (Mkt-RF = 股市总回报 - 国库券RF)',
+        what: '做多整个股票市场 vs 持有无风险 3 个月国库券。',
+        why: '【风险补偿】经济萧条、企业裁员、你最缺钱的时候股市偏偏暴跌——因为承担了这种「坏日子亏钱」的痛苦，长期获得年化约 6%–8% 的股权风险溢价。',
+        etf: 'SPY / VTI'
+      },
+      'SMB': {
+        title: '规模因子 Size (SMB = Small Minus Big 小盘减大盘)',
+        what: '做多小市值公司，同时做空超大市值巨头。',
+        why: '【风险补偿 + 周期性失效】小公司抗风险弱、信贷收紧易违约。但注意真实历史：2011–2026 美股处于移动互联网与 AI 巨头赢家通吃时代，SMB 长期跑输——教科书因子绝非包赚不赔！',
+        etf: 'IWM (小盘纯多头)'
+      },
+      'HML': {
+        title: '价值因子 Value (HML = High B/M 便宜股减高估值贵股)',
+        what: '买入市净率/市盈率很低的「冷门便宜股」，避开人见人爱的昂贵明星股。',
+        why: '【痛苦补偿 + 行为纠偏】便宜公司往往业务传统或正逢困境，拿着让人难受；同时散户常对高增长故事过度外推给太高溢价。注意 2010–2020 价值因子熬了十年寒冬，2022 加息时才猛烈逆袭！',
+        etf: 'VLUE / VTV'
+      },
+      'Mom': {
+        title: '动量因子 Momentum (Mom = 过去12-1个月赢家减输家)',
+        what: '买入过去 6–12 个月涨幅最强（跳过最近 1 个月防短期反转）的股票，卖出跌最惨的。',
+        why: '【人类行为偏误】投资者对基本面重大改善起初半信半疑（反应不足），随后又跟风追涨（反应过度）。致命软肋：在熊转牛深V反弹瞬间（如2009年春）会发生剧烈的「动量崩盘」！',
+        etf: 'MTUM'
+      },
+      'RMW': {
+        title: '盈利质量因子 Quality (RMW = Robust Minus Weak 高盈利减低盈利)',
+        what: '买入毛利率高、ROE稳、真金白银赚钱的公司，避开持续烧钱亏损的垃圾股。',
+        why: '【行为异象】散户偏爱像买彩票一样追逐「一旦成功翻十倍」的亏损概念股（导致垃圾股被高估），反而让稳健赚钱的优质公司长期拥有极佳风险收益比！',
+        etf: 'QUAL'
+      },
+      'CMA': {
+        title: '投资保守因子 Investment (CMA = Conservative Minus Aggressive) & 低波动异象',
+        what: '买入资本开支克制、不乱举债扩张、低波动的公司（延伸代表 ETF: USMV 低波动）。',
+        why: '【管理层帝国偏好 + 机构杠杆约束】乱烧钱搞盲目并购扩张的公司后续回报往往差；同时公募基金受限不能加杠杆，扎堆抢高 β 股票，把无聊稳健股留出了高夏普洼地。',
+        etf: 'USMV / QUAL'
+      }
+    };
+
+    const SECTOR_META = [
+      { sym: 'XLK', name: 'XLK 信息技术 (进攻成长)' },
+      { sym: 'XLY', name: 'XLY 可选消费 (进攻周期)' },
+      { sym: 'XLC', name: 'XLC 通信服务 (成长/媒体)' },
+      { sym: 'XLF', name: 'XLF 金融银行 (经济周期)' },
+      { sym: 'XLI', name: 'XLI 工业制造 (经济周期)' },
+      { sym: 'XLE', name: 'XLE 传统能源 (抗通胀实业)' },
+      { sym: 'XLB', name: 'XLB 原材料 (通胀周期)' },
+      { sym: 'XLV', name: 'XLV 医疗保健 (防御现金牛)' },
+      { sym: 'XLP', name: 'XLP 必选消费 (防御刚需)' },
+      { sym: 'XLU', name: 'XLU 公用事业 (防御类债)' }
+    ];
+
+    let activeTab = 0;
+    let selectedEtf = 'TLT';
+    let selectedFactor = 'RMW';
+    let selectedMacroRegime = 'inflation';
+    let quizSolved = JSON.parse(localStorage.getItem('usq_quiz_solved') || '{}');
+
+    function cssVar(name, fallback) {
+      const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fallback;
+    }
+
+    function setupCanvas(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(rect.width, 280);
+      const h = Math.max(rect.height, 140);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx, w, h };
+    }
+
+    // Generic multi-line interactive Canvas chart with hover readout
+    function drawLineChart(canvasId, readoutId, months, seriesList, opts = {}) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || !months || !months.length) return;
+
+      const renderFrame = (hoverIdx = null) => {
+        const { ctx, w, h } = setupCanvas(canvas);
+        const pad = { l: 52, r: 16, t: 18, b: 24 };
+        const pw = w - pad.l - pad.r;
+        const ph = h - pad.t - pad.b;
+
+        const fg = cssVar('--foreground', '#1f2937');
+        const muted = cssVar('--muted-foreground', '#6b7280');
+        const border = cssVar('--border', '#d1d5db');
+
+        let yMin = Infinity, yMax = -Infinity;
+        seriesList.forEach(s => {
+          s.values.forEach(v => {
+            if (v === null || v === undefined || Number.isNaN(v)) return;
+            const tv = opts.logY ? Math.log10(Math.max(v, 1e-4)) : v;
+            if (tv < yMin) yMin = tv;
+            if (tv > yMax) yMax = tv;
+          });
+        });
+        if (!Number.isFinite(yMin) || !Number.isFinite(yMax)) return;
+        const span = Math.max(yMax - yMin, 1e-4);
+        yMin -= span * 0.06;
+        yMax += span * 0.08;
+
+        const xAt = i => pad.l + (i / Math.max(months.length - 1, 1)) * pw;
+        const yAt = val => {
+          const tv = opts.logY ? Math.log10(Math.max(val, 1e-4)) : val;
+          return pad.t + (1 - (tv - yMin) / (yMax - yMin)) * ph;
+        };
+
+        // Optional OOS vertical split line at 2018-01
+        if (opts.showOosSplit) {
+          const oosIdx = months.findIndex(m => m >= '2018-01');
+          if (oosIdx > 0) {
+            const sx = xAt(oosIdx);
+            ctx.save();
+            ctx.strokeStyle = muted;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(sx, pad.t);
+            ctx.lineTo(sx, pad.t + ph);
+            ctx.stroke();
+            ctx.fillStyle = muted;
+            ctx.font = '11px sans-serif';
+            ctx.fillText('IS | OOS (2018)', sx + 5, pad.t + 12);
+            ctx.restore();
+          }
+        }
+
+        // Grid & Y ticks
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 0.7;
+        ctx.fillStyle = muted;
+        ctx.font = '11px monospace';
+        const nTicks = 4;
+        for (let k = 0; k <= nTicks; k++) {
+          const tv = yMin + (k / nTicks) * (yMax - yMin);
+          const py = pad.t + (1 - k / nTicks) * ph;
+          ctx.beginPath();
+          ctx.moveTo(pad.l, py);
+          ctx.lineTo(pad.l + pw, py);
+          ctx.stroke();
+          const rawVal = opts.logY ? Math.pow(10, tv) : tv;
+          let lbl = opts.yFormat ? opts.yFormat(rawVal) : rawVal.toFixed(1);
+          ctx.textAlign = 'right';
+          ctx.fillText(lbl, pad.l - 6, py + 4);
+        }
+
+        // Zero reference line if in range and not logY
+        if (!opts.logY && yMin < 0 && yMax > 0) {
+          const y0 = yAt(0);
+          ctx.save();
+          ctx.strokeStyle = fg;
+          ctx.globalAlpha = 0.35;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pad.l, y0);
+          ctx.lineTo(pad.l + pw, y0);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // X year ticks
+        ctx.textAlign = 'center';
+        const step = Math.max(Math.floor(months.length / 7), 12);
+        for (let i = 0; i < months.length; i += step) {
+          ctx.fillText(months[i].slice(0, 4), xAt(i), pad.t + ph + 16);
+        }
+
+        // Series curves
+        seriesList.forEach(s => {
+          ctx.save();
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = s.width || 2.0;
+          if (s.dash) ctx.setLineDash(s.dash);
+          ctx.beginPath();
+          let started = false;
+          for (let i = 0; i < months.length; i++) {
+            const v = s.values[i];
+            if (v === null || v === undefined || Number.isNaN(v)) continue;
+            const px = xAt(i), py = yAt(v);
+            if (!started) { ctx.moveTo(px, py); started = true; }
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Legend top-left
+        let lx = pad.l + 6;
+        ctx.font = '11px sans-serif';
+        ctx.textAlign = 'left';
+        seriesList.forEach(s => {
+          ctx.fillStyle = s.color;
+          ctx.fillRect(lx, pad.t - 12, 12, 3);
+          ctx.fillStyle = fg;
+          ctx.fillText(s.name, lx + 16, pad.t - 7);
+          lx += ctx.measureText(s.name).width + 30;
+        });
+
+        // Hover crosshair
+        if (hoverIdx !== null && hoverIdx >= 0 && hoverIdx < months.length) {
+          const hx = xAt(hoverIdx);
+          ctx.save();
+          ctx.strokeStyle = fg;
+          ctx.globalAlpha = 0.4;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(hx, pad.t);
+          ctx.lineTo(hx, pad.t + ph);
+          ctx.stroke();
+          ctx.restore();
+
+          seriesList.forEach(s => {
+            const v = s.values[hoverIdx];
+            if (v !== null && v !== undefined && !Number.isNaN(v)) {
+              ctx.beginPath();
+              ctx.fillStyle = s.color;
+              ctx.arc(hx, yAt(v), 3.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+
+          if (readoutId) {
+            const parts = seriesList.map(s => {
+              const v = s.values[hoverIdx];
+              if (v === null || v === undefined || Number.isNaN(v)) return null;
+              return `${s.name}: ${opts.yFormat ? opts.yFormat(v) : v.toFixed(2)}`;
+            }).filter(Boolean);
+            document.getElementById(readoutId).textContent = `[${months[hoverIdx]}]  ` + parts.join('  |  ');
+          }
+        }
+      };
+
+      renderFrame(null);
+      canvas.onmousemove = e => {
+        const rect = canvas.getBoundingClientRect();
+        const relX = e.clientX - rect.left - 52;
+        const pw = rect.width - 68;
+        const idx = Math.round(Math.max(0, Math.min(1, relX / Math.max(pw, 1))) * (months.length - 1));
+        renderFrame(idx);
+      };
+      canvas.onmouseleave = () => renderFrame(null);
+    }
+
+    function drawHorizontalBars(canvasId, items, unitSuffix = '%') {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || !items.length) return;
+      const { ctx, w, h } = setupCanvas(canvas);
+      const fg = cssVar('--foreground', '#1f2937');
+      const muted = cssVar('--muted-foreground', '#6b7280');
+      const border = cssVar('--border', '#d1d5db');
+      const posCol = cssVar('--chart-1', '#2563eb');
+      const negCol = cssVar('--error', '#dc2626');
+
+      const pad = { l: 155, r: 78, t: 12, b: 16 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      const maxAbs = Math.max(...items.map(d => Math.abs(d.value)), 0.5) * 1.15;
+      const xZero = pad.l + pw / 2;
+      const rowH = ph / items.length;
+
+      ctx.strokeStyle = border;
+      ctx.beginPath();
+      ctx.moveTo(xZero, pad.t);
+      ctx.lineTo(xZero, pad.t + ph);
+      ctx.stroke();
+
+      items.forEach((d, idx) => {
+        const cy = pad.t + idx * rowH + rowH / 2;
+        const barH = Math.min(rowH * 0.62, 22);
+        const bw = (Math.abs(d.value) / maxAbs) * (pw / 2);
+        const bx = d.value >= 0 ? xZero : xZero - bw;
+
+        ctx.fillStyle = fg;
+        ctx.font = '11.5px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(d.label, pad.l - 8, cy + 4);
+
+        ctx.fillStyle = d.value >= 0 ? posCol : negCol;
+        ctx.globalAlpha = 0.85;
+        ctx.fillRect(bx, cy - barH / 2, Math.max(bw, 1.5), barH);
+        ctx.globalAlpha = 1.0;
+
+        ctx.fillStyle = muted;
+        ctx.font = '11px monospace';
+        ctx.textAlign = 'left';
+        const extra = d.extra ? ` (${d.extra})` : '';
+        ctx.fillText(`${d.value >= 0 ? '+' : ''}${d.value.toFixed(2)}${unitSuffix}${extra}`, pad.l + pw + 6, cy + 4);
+      });
+    }
+
+    // -------------------------------------------------------------
+    // Quizzes Setup
+    // -------------------------------------------------------------
+    const QUIZZES = {
+      0: {
+        correct: 'B',
+        options: [
+          ['A', 'A. 差不多还能卖 $100 —— 美国政府不违约，国债任何时候都保本'],
+          ['B', 'B. 必须打折降价卖（约跌到 $77）—— 否则别人直接去买每年给 $5 的新国债了'],
+          ['C', 'C. 能涨到 $100 以上卖掉 —— 加息说明利息高了，手里的借条跟着升值'],
+          ['D', 'D. 完全卖不掉 —— 国债一旦买入必须锁死 10 年不能转让']
+        ],
+        explain: '🎉 <b>核心直觉解锁（债券利率跷跷板）</b>：国债只有<b>拿到期</b>才按面值还 $100，中途在二级市场随时可买卖。当新债给 5% 而你手里的旧债未来近 10 年每年只给 2%，买家必须要求你<b>立刻把本金打折到约 $77</b> 才肯接盘！剩余年限（久期）越长，加息时跌得越惨——这就是为什么 2022 年「绝对安全的 20 年美债 TLT」暴跌了 -48%！'
+      },
+      1: {
+        correct: 'C',
+        options: [
+          ['A', 'A. 100% 全仓美股 SPY（股票长期赚最多，所以性价比夏普也最高）'],
+          ['B', 'B. 经典 60% SPY + 40% IEF（每年再平衡）'],
+          ['C', 'C. 四资产等权 25% SPY + 25% IEF + 25% TLT + 25% GLD（每年再平衡）'],
+          ['D', 'D. 激进股债 60% SPY + 40% TLT（长债波动大，保护效果最好）']
+        ],
+        explainDynamic: () => {
+          const q = RAW_DATA.quiz_daily_exact;
+          return `📊 <b>2005-01 至 ${RAW_DATA.latest_trading_date} 精确日频回测揭晓（扣单边5bp成本，无风险基准 FRED DTB3）</b>：<br>` +
+            `• <b>C. 四资产等权</b> 夏普最高 = <b>${q.ew4_ann.Sharpe.toFixed(2)}</b>（年化复利 ${(q.ew4_ann.CAGR*100).toFixed(2)}%，最惨回撤仅 <b>${(q.ew4_ann.Max_DD*100).toFixed(1)}%</b>！）—— 股、债、黄金在增长、衰退、通胀三种环境里轮流救场；<br>` +
+            `• <b>B. 经典 60/40</b> 夏普 = <b>${q.b6040_ann.Sharpe.toFixed(2)}</b>（年化 ${(q.b6040_ann.CAGR*100).toFixed(2)}%，最大回撤 ${(q.b6040_ann.Max_DD*100).toFixed(1)}%）；<br>` +
+            `• <b>A. 100% SPY</b> 年化复利虽最高（<b>${(q.spy_100.CAGR*100).toFixed(2)}%</b>），但 2008 年最大回撤高达 <b>${(q.spy_100.Max_DD*100).toFixed(1)}%</b>，夏普 = <b>${q.spy_100.Sharpe.toFixed(2)}</b>；<br>` +
+            `• <b>D. 60% SPY + 40% TLT</b> 在 2022 股债双杀中受创，夏普 = <b>${q.b6040_tlt.Sharpe.toFixed(2)}</b>。`;
+        }
+      },
+      2: {
+        correct: 'B',
+        options: [
+          ['A', 'A. 有真本事 (α > 0) —— 毕竟他赚了 28%，实打实跑赢了标普 500 的 25%'],
+          ['B', 'B. 其实在毁灭价值 (α < 0) —— 冒了 1.35 倍市场风险，顺风车本该赚 32.4%，他反而少赚了 4.4%！'],
+          ['C', 'C. α 刚好等于 +3% —— 因为 28% 减去 25% 等于 3%'],
+          ['D', 'D. 无法判断 —— 牛市里不能算 α 和 β']
+        ],
+        explain: '🎯 <b>一针见血！</b> 无风险利率 4%，大盘超额 +21%。既然他的持仓 β = 1.35（相当于买了一堆高弹性股票或暗中加了 1.35 倍波动），光靠搭大盘顺风车就应该拿到 <code>4% + 1.35 × 21% = 32.35%</code>！他只赚了 28%，说明他的选股<b>净疗效 α = -4.35%</b>！以后谁再晒牛市收益率，先问他的 β 是多少。'
+      },
+      3: {
+        correct: 'C',
+        options: [
+          ['A', 'A. 因为华尔街机构不懂 Fama-French 回归公式'],
+          ['B', 'B. 因为这些因子早就在 2005 年以后全部变成每年亏损了'],
+          ['C', 'C. 因为因子溢价要靠承受「连续数年跑输大盘或危机时刻暴跌」的煎熬来换，绝大多数资金熬不住中途割肉'],
+          ['D', 'D. 因为只有散户能买因子，大资金法律禁止买价值股和动量股']
+        ],
+        explain: '💡 <b>金融学最深刻的真相：No Pain, No Premium（没有煎熬就没有溢价）！</b> 看看下面的真实因子曲线：价值因子 HML 在 2010–2020 整整十年跑输成长股，无数价值基金经理被客户赎回清盘；结果刚清盘完，2022 年价值股大爆发！正因为大多数人受不了连续 3–5 年跑输同行的折磨，因子才没有被套利抹平。'
+      },
+      4: {
+        correct: 'A',
+        options: [
+          ['A', 'A. 传统能源 (XLE) 往往大幅领跑；而高估值科技/可选消费与类债高息股承压'],
+          ['B', 'B. 科技股 (XLK) 与房地产 (XLRE) 最受益于高通胀猛烈加息'],
+          ['C', 'C. 所有 11 个行业永远同涨同跌，完全没有分化'],
+          ['D', 'D. 公用事业 (XLU) 在猛烈加息期涨幅最大']
+        ],
+        explain: '🔥 <b>抓住了宏观传导链条！</b> 通胀飙升往往伴随油气大宗商品涨价，能源企业（<code>XLE</code>）现金流暴增（如 2022 年 <code>SPY</code> 大跌时 <code>XLE</code> 暴涨超 +60%！）；相反，利润在遥远未来的高估值成长股和靠借债派息的地产/公用事业在加息期折现率飙升而承压。在下方点击「🔥 高通胀期」即可验证 20 年真实数据！'
+      },
+      5: {
+        correct: 'B',
+        options: [
+          ['A', 'A. 美股市场不看 p 值，只要 p > 0.001 一律算临床失败'],
+          ['B', 'B. 市场事前已按高胜率抢跑定价，但揭盲后效应量平庸或安全性隐患意味着医生不会开处方（商业峰值预期大幅下调）'],
+          ['C', 'C. 生物医药股价完全随机游走，与临床试验结果没有任何关系'],
+          ['D', 'D. 因为 FDA 规定三期阳性当天必须停牌降价']
+        ],
+        explain: '🧬 <b>这就是你作为医学研究者的天然护城河！</b> 统计显著（p < 0.05）≠ 临床有竞争力 ≠ 商业大卖！如果揭盲前股价已经按「Best-in-class 重磅药」抢跑大涨，结果揭盲发现疗效只比老药好一点点、还伴随 3 级不良反应，专业医药基金立刻下调峰值销售额折现，股价当天就会「利好变暴跌」。'
+      }
+    };
+
+    function initQuizzes() {
+      Object.keys(QUIZZES).forEach(qid => {
+        const box = document.getElementById(`quiz-${qid}`);
+        const fb = document.getElementById(`quiz-${qid}-feedback`);
+        if (!box) return;
+        const cfg = QUIZZES[qid];
+        box.innerHTML = '';
+        cfg.options.forEach(([code, text]) => {
+          const btn = document.createElement('button');
+          btn.className = 'quiz-opt text-left text-xs p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]';
+          btn.textContent = text;
+          btn.onclick = () => {
+            quizSolved[qid] = code;
+            localStorage.setItem('usq_quiz_solved', JSON.stringify(quizSolved));
+            updateQuizProgress();
+            const isRight = code === cfg.correct;
+            const detail = cfg.explainDynamic ? cfg.explainDynamic() : cfg.explain;
+            fb.classList.remove('hidden');
+            fb.innerHTML = (isRight
+              ? `<div class="font-bold mb-1" style="color:var(--success)">✅ 回答正确（你选了 ${code}）！</div>`
+              : `<div class="font-bold mb-1" style="color:var(--warning)">💡 很有代表性的直觉（你选了 ${code}，正确答案是 ${cfg.correct}）—— 看看真实数据怎么说：</div>`) + detail;
+          };
+          box.appendChild(btn);
+        });
+      });
+      updateQuizProgress();
+    }
+
+    function updateQuizProgress() {
+      const cnt = Object.keys(quizSolved).length;
+      document.getElementById('quizProgressText').textContent = `${cnt} / 6 已揭晓`;
+    }
+
+    // -------------------------------------------------------------
+    // Station 0: ETF Explorer
+    // -------------------------------------------------------------
+    function initStation0() {
+      const btnWrap = document.getElementById('etfSelectorBtns');
+      btnWrap.innerHTML = '';
+      Object.keys(ETF_META).forEach(sym => {
+        const b = document.createElement('button');
+        b.textContent = sym;
+        b.dataset.sym = sym;
+        b.className = 'etf-pill px-2.5 py-1 rounded text-xs font-mono font-semibold border border-[var(--border)]';
+        b.onclick = () => { selectedEtf = sym; renderStation0(); };
+        btnWrap.appendChild(b);
+      });
+      renderStation0();
+    }
+
+    function computeMonthlyStats(retPctArr, rfPctArr) {
+      const valid = [];
+      for (let i = 0; i < retPctArr.length; i++) {
+        if (retPctArr[i] !== null && retPctArr[i] !== undefined) {
+          valid.push({ r: retPctArr[i] / 100, rf: (rfPctArr[i] || 0) / 100 });
+        }
+      }
+      if (!valid.length) return { cagr: 0, vol: 0, sharpe: 0, maxDD: 0 };
+      let w = 1.0, peak = 1.0, maxDD = 0;
+      const ex = [];
+      valid.forEach(({ r, rf }) => {
+        w *= (1 + r);
+        if (w > peak) peak = w;
+        const dd = w / peak - 1;
+        if (dd < maxDD) maxDD = dd;
+        ex.push(r - rf);
+      });
+      const yrs = valid.length / 12;
+      const cagr = Math.pow(w, 1 / yrs) - 1;
+      const meanR = valid.reduce((a, b) => a + b.r, 0) / valid.length;
+      const varR = valid.reduce((a, b) => a + Math.pow(b.r - meanR, 2), 0) / Math.max(valid.length - 1, 1);
+      const vol = Math.sqrt(varR * 12);
+      const meanEx = ex.reduce((a, b) => a + b, 0) / ex.length;
+      const sdEx = Math.sqrt(ex.reduce((a, b) => a + Math.pow(b - meanEx, 2), 0) / Math.max(ex.length - 1, 1));
+      const sharpe = sdEx > 0 ? (meanEx / sdEx) * Math.sqrt(12) : 0;
+      return { cagr: cagr * 100, vol: vol * 100, sharpe, maxDD: maxDD * 100 };
+    }
+
+    function renderStation0() {
+      document.querySelectorAll('.etf-pill').forEach(b => {
+        const active = b.dataset.sym === selectedEtf;
+        b.style.background = active ? cssVar('--primary', '#2563eb') : cssVar('--background', 'transparent');
+        b.style.color = active ? cssVar('--primary-foreground', '#ffffff') : cssVar('--foreground', '#111');
+      });
+
+      const info = ETF_META[selectedEtf];
+      const rArr = RAW_DATA.etf_m_pct[selectedEtf];
+      const spyArr = RAW_DATA.etf_m_pct.SPY;
+      const st = computeMonthlyStats(rArr, RAW_DATA.rf_dtb3_m_pct);
+
+      document.getElementById('etfProfileCard').innerHTML = `
+        <div class="sm:col-span-2 space-y-1">
+          <div class="font-bold text-sm">${selectedEtf} · ${info.cn} <span class="text-xs font-normal text-[var(--muted-foreground)]">(${info.role} | 费率 ${info.fee})</span></div>
+          <div class="text-[var(--muted-foreground)] leading-relaxed">${info.desc}</div>
+        </div>
+        <div class="space-y-1 font-mono">
+          <div class="text-[var(--muted-foreground)]">年化复利 (CAGR) / 年化波动</div>
+          <div class="text-sm font-bold">${st.cagr >= 0 ? '+' : ''}${st.cagr.toFixed(2)}% / ${st.vol.toFixed(1)}%</div>
+        </div>
+        <div class="space-y-1 font-mono">
+          <div class="text-[var(--muted-foreground)]">夏普(扣DTB3) / 月度最大回撤</div>
+          <div class="text-sm font-bold">${st.sharpe.toFixed(2)} / <span style="color:var(--error)">${st.maxDD.toFixed(1)}%</span></div>
+        </div>
+      `;
+
+      // Align start where selectedEtf is available
+      const startIdx = rArr.findIndex(v => v !== null);
+      const subMonths = RAW_DATA.months.slice(startIdx);
+      let wEtf = 1.0, wSpy = 1.0;
+      const wEtfSeries = [], wSpySeries = [];
+      for (let i = startIdx; i < RAW_DATA.months.length; i++) {
+        wEtf *= (1 + (rArr[i] || 0) / 100);
+        wSpy *= (1 + (spyArr[i] || 0) / 100);
+        wEtfSeries.push(wEtf);
+        wSpySeries.push(wSpy);
+      }
+
+      drawLineChart('canvasEtfExplorer', 'etfChartReadout', subMonths, [
+        { name: selectedEtf, values: wEtfSeries, color: cssVar('--chart-1', '#2563eb'), width: 2.4 },
+        { name: 'SPY 基准', values: wSpySeries, color: cssVar('--muted-foreground', '#6b7280'), width: 1.6, dash: [5, 4] }
+      ], { logY: true, showOosSplit: true, yFormat: v => '$' + v.toFixed(2) });
+    }
+
+    // -------------------------------------------------------------
+    // Station 1: $100k Allocation Sandbox
+    // -------------------------------------------------------------
+    function getUserWeights() {
+      const keys = ['SPY', 'IEF', 'TLT', 'GLD', 'XLV'];
+      const raw = {};
+      let sum = 0;
+      keys.forEach(k => {
+        const v = parseFloat(document.getElementById('slW_' + k).value);
+        document.getElementById('lblW_' + k).textContent = v + '%';
+        raw[k] = v;
+        sum += v;
+      });
+      const norm = {};
+      if (sum === 0) {
+        norm.CASH = 1.0;
+        document.getElementById('allocNormNote').textContent = '当前全仓停泊在 DTB3 无风险国库券现金 (100%)。';
+      } else if (sum < 100) {
+        keys.forEach(k => { if (raw[k] > 0) norm[k] = raw[k] / 100; });
+        norm.CASH = (100 - sum) / 100;
+        document.getElementById('allocNormNote').textContent = `五项合计 ${sum}%，剩余 ${100 - sum}% 自动放入 DTB3 国库券现金收息。`;
+      } else {
+        keys.forEach(k => { if (raw[k] > 0) norm[k] = raw[k] / sum; });
+        norm.CASH = 0;
+        document.getElementById('allocNormNote').textContent = sum === 100
+          ? '权重合计恰好 100%（零杠杆满仓运作）。'
+          : `五项输入合计 ${sum}%，已自动等比例归一化至 100%（不加杠杆）。`;
+      }
+      return norm;
+    }
+
+    function applyPreset(spy, ief, tlt, gld, xlv) {
+      document.getElementById('slW_SPY').value = spy;
+      document.getElementById('slW_IEF').value = ief;
+      document.getElementById('slW_TLT').value = tlt;
+      document.getElementById('slW_GLD').value = gld;
+      document.getElementById('slW_XLV').value = xlv;
+      updateAllocLab();
+    }
+
+    function simulateMonthlyPortfolio(weightsMap, rebMode, startMonth, endMonth, costBps = 5.0) {
+      const months = [];
+      const portRets = [];
+      const spyRets = [];
+      const rfRets = [];
+      const assets = Object.keys(weightsMap).filter(k => weightsMap[k] > 0);
+      const target = assets.map(k => weightsMap[k]);
+      let currW = target.slice();
+      const costRate = costBps / 10000;
+
+      for (let i = 0; i < RAW_DATA.months.length; i++) {
+        const m = RAW_DATA.months[i];
+        if (m < startMonth || m > endMonth) continue;
+
+        const rVec = assets.map(k => (k === 'CASH' ? RAW_DATA.rf_dtb3_m_pct[i] : RAW_DATA.etf_m_pct[k][i]) / 100);
+        if (rVec.some(v => v === null || Number.isNaN(v))) continue;
+
+        let portGross = 0;
+        for (let j = 0; j < assets.length; j++) portGross += currW[j] * rVec[j];
+
+        const denom = 1 + portGross;
+        let drifted = currW.map((w, j) => (w * (1 + rVec[j])) / denom);
+
+        let cost = months.length === 0 ? costRate * 1.0 : 0.0;
+        const moNum = parseInt(m.slice(5, 7), 10);
+        const doReb = (rebMode === 'monthly') ||
+                      (rebMode === 'quarterly' && (moNum % 3 === 0)) ||
+                      (rebMode === 'annual' && moNum === 12);
+
+        if (doReb) {
+          let tradeSum = 0;
+          for (let j = 0; j < assets.length; j++) tradeSum += Math.abs(target[j] - drifted[j]);
+          cost += costRate * tradeSum;
+          currW = target.slice();
+        } else {
+          currW = drifted;
+        }
+
+        months.push(m);
+        portRets.push((portGross - cost) * 100);
+        spyRets.push(RAW_DATA.etf_m_pct.SPY[i]);
+        rfRets.push(RAW_DATA.rf_dtb3_m_pct[i]);
+      }
+
+      let wP = 100000, wS = 100000, pkP = 100000, pkS = 100000;
+      const wealthP = [], wealthS = [], ddP = [], ddS = [];
+      for (let i = 0; i < months.length; i++) {
+        wP *= (1 + portRets[i] / 100);
+        wS *= (1 + spyRets[i] / 100);
+        if (wP > pkP) pkP = wP;
+        if (wS > pkS) pkS = wS;
+        wealthP.push(wP);
+        wealthS.push(wS);
+        ddP.push((wP / pkP - 1) * 100);
+        ddS.push((wS / pkS - 1) * 100);
+      }
+
+      const stP = computeMonthlyStats(portRets, rfRets);
+      const stS = computeMonthlyStats(spyRets, rfRets);
+      const endSpyShare = assets.includes('SPY') ? currW[assets.indexOf('SPY')] * 100 : 0;
+      return { months, portRets, spyRets, rfRets, wealthP, wealthS, ddP, ddS, stP, stS, endSpyShare, weightsMap };
+    }
+
+    function updateAllocLab() {
+      if (!RAW_DATA) return;
+      const weights = getUserWeights();
+      const reb = document.getElementById('selReb').value;
+      const sample = document.getElementById('selSample').value;
+      const sMonth = sample === 'oos' ? '2018-01' : '2005-01';
+      const eMonth = sample === 'is' ? '2017-12' : '2099-12';
+
+      const sim = simulateMonthlyPortfolio(weights, reb, sMonth, eMonth, 5.0);
+      const endVal = sim.wealthP.length ? sim.wealthP[sim.wealthP.length - 1] : 100000;
+
+      document.getElementById('allocKpiRow').innerHTML = `
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="text-[var(--muted-foreground)]">$100k 期末资产 / 年化</div>
+          <div class="text-sm font-mono font-bold mt-0.5">$${Math.round(endVal).toLocaleString()} (${sim.stP.cagr.toFixed(2)}%)</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="text-[var(--muted-foreground)]">夏普比率 (扣 DTB3)</div>
+          <div class="text-sm font-mono font-bold mt-0.5">${sim.stP.sharpe.toFixed(2)} <span class="text-xs font-normal text-[var(--muted-foreground)]">vs SPY ${sim.stS.sharpe.toFixed(2)}</span></div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="text-[var(--muted-foreground)]">月度最大回撤</div>
+          <div class="text-sm font-mono font-bold mt-0.5" style="color:var(--error)">${sim.stP.maxDD.toFixed(1)}% <span class="text-xs font-normal text-[var(--muted-foreground)]">vs SPY ${sim.stS.maxDD.toFixed(1)}%</span></div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="text-[var(--muted-foreground)]">期末 SPY 实际漂移占比</div>
+          <div class="text-sm font-mono font-bold mt-0.5">${sim.endSpyShare.toFixed(1)}%</div>
+        </div>
+      `;
+
+      drawLineChart('canvasAllocWealth', 'allocReadout', sim.months, [
+        { name: '我的模拟组合', values: sim.wealthP, color: cssVar('--success', '#16a34a'), width: 2.5 },
+        { name: '100% SPY 基准', values: sim.wealthS, color: cssVar('--chart-1', '#2563eb'), width: 1.7, dash: [5, 4] }
+      ], { logY: true, showOosSplit: sample === 'full', yFormat: v => '$' + Math.round(v).toLocaleString() });
+
+      drawLineChart('canvasAllocDD', null, sim.months, [
+        { name: '我的组合回撤', values: sim.ddP, color: cssVar('--success', '#16a34a'), width: 2.0 },
+        { name: 'SPY 回撤', values: sim.ddS, color: cssVar('--error', '#dc2626'), width: 1.4, dash: [4, 3] }
+      ], { logY: false, showOosSplit: sample === 'full', yFormat: v => v.toFixed(0) + '%' });
+
+      updateJournalSummary();
+    }
+
+    // -------------------------------------------------------------
+    // Station 2: Alpha vs Beta Scatter & Return Decomposition
+    // -------------------------------------------------------------
+    function updateAlphaBetaLab() {
+      if (!RAW_DATA) return;
+      const sym = document.getElementById('selAbAsset').value;
+      const win = document.getElementById('selAbWindow').value;
+      const sM = win === 'qe' ? '2010-01' : (win === 'post20' ? '2020-01' : '2005-01');
+      const eM = win === 'qe' ? '2019-12' : '2099-12';
+
+      let assetSeries;
+      let labelName = sym;
+      if (sym === 'MY_PORT') {
+        const sim = simulateMonthlyPortfolio(getUserWeights(), document.getElementById('selReb').value, '2005-01', '2099-12', 5.0);
+        const mapByM = {};
+        sim.months.forEach((m, idx) => { mapByM[m] = sim.portRets[idx]; });
+        assetSeries = RAW_DATA.months.map(m => (m in mapByM ? mapByM[m] : null));
+        labelName = '我的组合';
+      } else {
+        assetSeries = RAW_DATA.etf_m_pct[sym];
+      }
+
+      const xs = [], ys = [], mLabels = [], rawAsset = [], rawRf = [];
+      for (let i = 0; i < RAW_DATA.months.length; i++) {
+        const m = RAW_DATA.months[i];
+        if (m < sM || m > eM) continue;
+        const ra = assetSeries[i], rm = RAW_DATA.etf_m_pct.SPY[i], rf = RAW_DATA.rf_dtb3_m_pct[i];
+        if (ra === null || rm === null || rf === null) continue;
+        xs.push(rm - rf);
+        ys.push(ra - rf);
+        rawAsset.push(ra);
+        rawRf.push(rf);
+        mLabels.push(m);
+      }
+
+      const n = xs.length;
+      const mx = xs.reduce((a, b) => a + b, 0) / n;
+      const my = ys.reduce((a, b) => a + b, 0) / n;
+      let cov = 0, vx = 0, vy = 0;
+      for (let i = 0; i < n; i++) {
+        cov += (xs[i] - mx) * (ys[i] - my);
+        vx += (xs[i] - mx) * (xs[i] - mx);
+        vy += (ys[i] - my) * (ys[i] - my);
+      }
+      const beta = vx > 0 ? cov / vx : 0;
+      const alphaM = my - beta * mx; // monthly %
+      const alphaAnn = (Math.pow(1 + alphaM / 100, 12) - 1) * 100;
+      const r2 = (vx > 0 && vy > 0) ? (cov * cov) / (vx * vy) : 0;
+
+      // Standard OLS t-stat on alpha for quick live slice
+      let sse = 0;
+      for (let i = 0; i < n; i++) {
+        const err = ys[i] - (alphaM + beta * xs[i]);
+        sse += err * err;
+      }
+      const s2 = sse / Math.max(n - 2, 1);
+      const seAlpha = Math.sqrt(s2 * (1 / n + (mx * mx) / Math.max(vx, 1e-9)));
+      const tAlpha = seAlpha > 0 ? alphaM / seAlpha : 0;
+
+      document.getElementById('abMetricsRow').innerHTML = `
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="text-[var(--muted-foreground)]">市场暴露斜率 β (Beta)</div>
+          <div class="text-sm font-mono font-bold mt-0.5">${beta.toFixed(2)}</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="text-[var(--muted-foreground)]">年化净超额 α (Alpha)</div>
+          <div class="text-sm font-mono font-bold mt-0.5" style="color:${alphaAnn >= 0 ? 'var(--success)' : 'var(--error)'}">${alphaAnn >= 0 ? '+' : ''}${alphaAnn.toFixed(2)}%/年</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="text-[var(--muted-foreground)]">α 显著性 (|t| > 2 才显著)</div>
+          <div class="text-sm font-mono font-bold mt-0.5">t = ${tAlpha.toFixed(2)} (${Math.abs(tAlpha) >= 2 ? '显著!' : '噪声范围内'})</div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="text-[var(--muted-foreground)]">大盘解释度 R² (共 ${n} 月)</div>
+          <div class="text-sm font-mono font-bold mt-0.5">${(r2 * 100).toFixed(1)}%</div>
+        </div>
+      `;
+
+      // Draw Scatter + Regression Line
+      const canvas = document.getElementById('canvasAbScatter');
+      const renderScatter = (hoverI = null) => {
+        const { ctx, w, h } = setupCanvas(canvas);
+        const pad = { l: 46, r: 16, t: 16, b: 28 };
+        const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+        const fg = cssVar('--foreground', '#1f2937');
+        const muted = cssVar('--muted-foreground', '#6b7280');
+        const border = cssVar('--border', '#d1d5db');
+
+        const xMin = Math.min(...xs, -12) * 1.08, xMax = Math.max(...xs, 12) * 1.08;
+        const yMin = Math.min(...ys, -12) * 1.08, yMax = Math.max(...ys, 12) * 1.08;
+        const xAt = v => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+        const yAt = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * ph;
+
+        ctx.strokeStyle = border;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, yAt(0)); ctx.lineTo(pad.l + pw, yAt(0));
+        ctx.moveTo(xAt(0), pad.t); ctx.lineTo(xAt(0), pad.t + ph);
+        ctx.stroke();
+
+        ctx.fillStyle = cssVar('--chart-1', '#2563eb');
+        ctx.globalAlpha = 0.55;
+        for (let i = 0; i < n; i++) {
+          ctx.beginPath();
+          ctx.arc(xAt(xs[i]), yAt(ys[i]), i === hoverI ? 5.5 : 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1.0;
+
+        // Regression line
+        ctx.strokeStyle = cssVar('--error', '#dc2626');
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(xAt(xMin), yAt(alphaM + beta * xMin));
+        ctx.lineTo(xAt(xMax), yAt(alphaM + beta * xMax));
+        ctx.stroke();
+
+        ctx.fillStyle = muted;
+        ctx.font = '11px monospace';
+        ctx.textAlign = 'center';
+        [-10, -5, 0, 5, 10].forEach(v => {
+          if (v >= xMin && v <= xMax) ctx.fillText(v + '%', xAt(v), pad.t + ph + 16);
+        });
+        ctx.textAlign = 'right';
+        [-10, 0, 10].forEach(v => {
+          if (v >= yMin && v <= yMax) ctx.fillText(v + '%', pad.l - 5, yAt(v) + 4);
+        });
+
+        if (hoverI !== null) {
+          ctx.strokeStyle = fg;
+          ctx.beginPath();
+          ctx.arc(xAt(xs[hoverI]), yAt(ys[hoverI]), 6, 0, Math.PI * 2);
+          ctx.stroke();
+          document.getElementById('abScatterReadout').textContent =
+            `[${mLabels[hoverI]}] SPY超额: ${xs[hoverI].toFixed(2)}% | ${labelName}超额: ${ys[hoverI].toFixed(2)}%`;
+        }
+      };
+      renderScatter(null);
+      canvas.onmousemove = e => {
+        const rect = canvas.getBoundingClientRect();
+        const mxPx = e.clientX - rect.left, myPx = e.clientY - rect.top;
+        const xMin = Math.min(...xs, -12) * 1.08, xMax = Math.max(...xs, 12) * 1.08;
+        const yMin = Math.min(...ys, -12) * 1.08, yMax = Math.max(...ys, 12) * 1.08;
+        let best = null, bestD = 400;
+        for (let i = 0; i < n; i++) {
+          const px = 46 + ((xs[i] - xMin) / (xMax - xMin)) * (rect.width - 62);
+          const py = 16 + (1 - (ys[i] - yMin) / (yMax - yMin)) * (rect.height - 44);
+          const d = (px - mxPx) * (px - mxPx) + (py - myPx) * (py - myPx);
+          if (d < bestD) { bestD = d; best = i; }
+        }
+        renderScatter(best);
+      };
+
+      // 3-part annualized arithmetic return attribution
+      const rfAnn = (rawRf.reduce((a, b) => a + b, 0) / n) * 12;
+      const betaAnn = (beta * mx) * 12;
+      const alphaArithAnn = alphaM * 12;
+      const parts = [
+        { name: '① 无风险现金收益 (DTB3)', val: rfAnn },
+        { name: '② 搭大盘顺风车 (β × SPY超额)', val: betaAnn },
+        { name: '③ 扣除大盘后的净超额 (α)', val: alphaArithAnn }
+      ];
+      const maxPart = Math.max(...parts.map(p => Math.abs(p.val)), 2);
+      document.getElementById('abDecompBars').innerHTML = parts.map(p => {
+        const wPct = Math.min(Math.abs(p.val) / maxPart * 100, 100);
+        const col = p.val >= 0 ? 'var(--chart-1)' : 'var(--error)';
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between"><span>${p.name}</span><span class="font-mono font-semibold">${p.val >= 0 ? '+' : ''}${p.val.toFixed(2)}%/年</span></div>
+            <div class="h-2.5 rounded bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+              <div style="width:${wPct}%; background:${col}" class="h-full"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('abInterpretation').innerHTML =
+        `解读：<b>${labelName}</b> 的波动中有 <b>${(r2*100).toFixed(0)}%</b> 来自美股大盘，市场弹性 <b>β = ${beta.toFixed(2)}</b>。` +
+        (Math.abs(tAlpha) < 2
+          ? `截距 α 的 |t| = ${Math.abs(tAlpha).toFixed(2)} &lt; 2，说明在统计上<b>不能拒绝 α = 0</b>，它的长期回报主要由大盘暴露 β 或特定风险特征驱动。`
+          : `截距 α 达到统计显著（t = ${tAlpha.toFixed(2)}），接下来去<b>第 3 站</b>看看加入六大因子控制混杂后，这个 α 还在不在！`);
+    }
+
+    // -------------------------------------------------------------
+    // Station 3: Factor Encyclopedia & Onion Peeling Lab
+    // -------------------------------------------------------------
+    function initStation3() {
+      const wrap = document.getElementById('factorPills');
+      wrap.innerHTML = '';
+      Object.keys(FACTOR_INFO).forEach(fk => {
+        const b = document.createElement('button');
+        b.textContent = fk;
+        b.dataset.fk = fk;
+        b.className = 'fac-pill px-3 py-1 rounded text-xs font-mono font-semibold border border-[var(--border)]';
+        b.onclick = () => { selectedFactor = fk; renderFactorEncyclopedia(); };
+        wrap.appendChild(b);
+      });
+      renderFactorEncyclopedia();
+      updateFactorLab();
+    }
+
+    function renderFactorEncyclopedia() {
+      document.querySelectorAll('.fac-pill').forEach(b => {
+        const act = b.dataset.fk === selectedFactor;
+        b.style.background = act ? cssVar('--primary', '#2563eb') : cssVar('--background', 'transparent');
+        b.style.color = act ? cssVar('--primary-foreground', '#fff') : cssVar('--foreground', '#111');
+      });
+      const info = FACTOR_INFO[selectedFactor];
+      document.getElementById('factorDetailBox').innerHTML = `
+        <div class="font-bold text-sm">${info.title} <span class="text-xs font-normal text-[var(--muted-foreground)]">| 代表工具: ${info.etf}</span></div>
+        <div><b>操作定义</b>：${info.what}</div>
+        <div><b>收益来源与存续逻辑</b>：${info.why}</div>
+      `;
+
+      const fCols = [
+        ['Mkt-RF', cssVar('--chart-1', '#2563eb')],
+        ['SMB', cssVar('--chart-2', '#d97706')],
+        ['HML', cssVar('--chart-3', '#dc2626')],
+        ['RMW', cssVar('--success', '#16a34a')],
+        ['Mom', cssVar('--chart-5', '#7c3aed')]
+      ];
+      const validMonths = [];
+      const series = fCols.map(([k, col]) => ({
+        name: k,
+        color: col,
+        width: k === selectedFactor ? 2.8 : 1.3,
+        values: []
+      }));
+      const running = fCols.map(() => 1.0);
+      for (let i = 0; i < RAW_DATA.months.length; i++) {
+        if (RAW_DATA.ff_m_pct['Mkt-RF'][i] === null) continue;
+        validMonths.push(RAW_DATA.months[i]);
+        fCols.forEach(([k], idx) => {
+          running[idx] *= (1 + (RAW_DATA.ff_m_pct[k][i] || 0) / 100);
+          series[idx].values.push(running[idx]);
+        });
+      }
+      drawLineChart('canvasFFWealth', 'ffChartReadout', validMonths, series, {
+        logY: false,
+        yFormat: v => '$' + v.toFixed(2)
+      });
+    }
+
+    function updateFactorLab() {
+      if (!RAW_DATA) return;
+      const sym = document.getElementById('selFacEtf').value;
+      const mod = document.getElementById('selFacModel').value;
+      const d = RAW_DATA.factor_dissections[sym];
+
+      const rows = [
+        ['CAPM (1因子)', d.CAPM],
+        ['FF3 (3因子)', d.FF3],
+        ['FF5+Mom (6因子)', d.FF5_MOM]
+      ];
+      document.getElementById('facOnionTable').innerHTML = rows.map(([lbl, r]) => `
+        <tr class="border-b border-[var(--border)]">
+          <td class="py-1.5 font-sans">${lbl}</td>
+          <td class="py-1.5">${r.alpha_ann >= 0 ? '+' : ''}${r.alpha_ann.toFixed(2)}%</td>
+          <td class="py-1.5">${r.alpha_t.toFixed(2)}</td>
+          <td class="py-1.5">${r.adj_r2.toFixed(1)}%</td>
+        </tr>
+      `).join('');
+
+      const cur = d[mod];
+      const barItems = Object.keys(cur.betas).map(k => ({
+        label: k,
+        value: cur.betas[k],
+        extra: `t=${cur.tstats[k].toFixed(1)}`
+      }));
+      drawHorizontalBars('canvasFactorBetas', barItems, '');
+
+      let specialNote = `在 <b>${mod}</b> 下，<code>${sym}</code> 的解释度 Adj R² 达 <b>${cur.adj_r2.toFixed(1)}%</b>。`;
+      if (sym === 'XBI') {
+        specialNote += ` 重点看 <b>RMW (盈利质量)</b> 暴露高达 <b>${d.FF5_MOM.betas.RMW.toFixed(2)} (显著为负!)</b> 且 <b>SMB > 0</b>：一眼揭示 XBI 本质是一篮子「尚无盈利、高研发烧钱的中小市值药企」！`;
+      } else if (sym === 'QUAL' || sym === 'VLUE' || sym === 'MTUM') {
+        specialNote += ` 注意当从单因子 CAPM 升级到 6 因子模型后，它对应的目标因子柱（RMW / HML / Mom）显著为正，证实该 ETF 确实精准提供了对应的因子暴露！`;
+      }
+      document.getElementById('facGeneNote').innerHTML = specialNote;
+    }
+
+    // -------------------------------------------------------------
+    // Station 4: Macro Weather & 11 Sectors
+    // -------------------------------------------------------------
+    function initStation4() {
+      document.querySelectorAll('.mreg-btn').forEach(b => {
+        b.onclick = () => { selectedMacroRegime = b.dataset.mreg; renderStation4(); };
+      });
+      renderStation4();
+    }
+
+    function renderStation4() {
+      if (!RAW_DATA) return;
+      drawLineChart('canvasMacroSeries', 'macroReadout', RAW_DATA.months, [
+        { name: 'CPI同比(滞后1月%)', values: RAW_DATA.macro_m.cpi_yoy_lag1, color: cssVar('--error', '#dc2626'), width: 2.0 },
+        { name: '3月国库券DTB3(%)', values: RAW_DATA.macro_m.dtb3, color: cssVar('--chart-1', '#2563eb'), width: 2.0 },
+        { name: '10Y-2Y期限利差(%)', values: RAW_DATA.macro_m.spread_10_2, color: cssVar('--success', '#16a34a'), width: 1.7, dash: [4, 3] }
+      ], { logY: false, yFormat: v => v.toFixed(2) + '%' });
+
+      document.querySelectorAll('.mreg-btn').forEach(b => {
+        const act = b.dataset.mreg === selectedMacroRegime;
+        b.style.background = act ? cssVar('--primary', '#2563eb') : cssVar('--background', 'transparent');
+        b.style.color = act ? cssVar('--primary-foreground', '#fff') : cssVar('--foreground', '#111');
+      });
+
+      const idxs = [];
+      for (let i = 0; i < RAW_DATA.months.length; i++) {
+        const cpi = RAW_DATA.macro_m.cpi_yoy_lag1[i];
+        const vix = RAW_DATA.macro_m.vix[i];
+        const sp = RAW_DATA.macro_m.spread_10_2[i];
+        if (cpi === null || vix === null || sp === null) continue;
+        if (selectedMacroRegime === 'goldilocks' && cpi < 3.0 && vix < 22.0) idxs.push(i);
+        else if (selectedMacroRegime === 'inflation' && cpi >= 3.5) idxs.push(i);
+        else if (selectedMacroRegime === 'panic' && vix >= 25.0) idxs.push(i);
+        else if (selectedMacroRegime === 'inverted' && sp < 0.0) idxs.push(i);
+      }
+
+      const items = SECTOR_META.map(sec => {
+        let sumDiff = 0, cnt = 0;
+        idxs.forEach(i => {
+          const rs = RAW_DATA.etf_m_pct[sec.sym][i];
+          const rb = RAW_DATA.etf_m_pct.SPY[i];
+          if (rs !== null && rb !== null) { sumDiff += (rs - rb); cnt++; }
+        });
+        const annEx = cnt > 0 ? (sumDiff / cnt) * 12 : 0;
+        return { label: sec.name, value: annEx };
+      }).sort((a, b) => b.value - a.value);
+
+      document.getElementById('macroRegimeSummary').textContent =
+        `2005 至今共命中 ${idxs.length} 个交易月 —— 柱状图展示各行业在该宏观天气下相对 SPY 的平均年化超额收益 (%)：`;
+      drawHorizontalBars('canvasSectorBars', items, '%');
+    }
+
+    // -------------------------------------------------------------
+    // Station 5: Biotech Species & Clinical Event Study
+    // -------------------------------------------------------------
+    function initStation5() {
+      const bs = RAW_DATA.biotech_stats;
+      const cards = [
+        ['XLV · 综合医疗保健', '三甲医院成熟大科室（礼来/联合健康/强生）', bs.XLV],
+        ['IBB · 市值加权生科', '已商业化生科巨头领衔（福泰/安进/再生元）', bs.IBB],
+        ['XBI · 等权中小生科', '上百家临床烧钱 Biotech 等权（高久期+高弹性）', bs.XBI]
+      ];
+      document.getElementById('bioSpeciesCards').innerHTML = cards.map(([title, desc, st]) => `
+        <div class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+          <div class="font-bold text-sm">${title}</div>
+          <div class="text-[var(--muted-foreground)]">${desc}</div>
+          <div class="pt-1 font-mono text-xs">
+            年化 <b>${st.cagr.toFixed(2)}%</b> | 波动 <b>${st.vol.toFixed(1)}%</b><br>
+            夏普 <b>${st.sharpe.toFixed(2)}</b> | 最大回撤 <b style="color:var(--error)">${st.max_dd.toFixed(1)}%</b>
+          </div>
+        </div>
+      `).join('');
+
+      const startIdx = RAW_DATA.etf_m_pct.XBI.findIndex(v => v !== null);
+      const subM = RAW_DATA.months.slice(startIdx);
+      const syms = [
+        ['XLV', cssVar('--success', '#16a34a'), 2.2],
+        ['IBB', cssVar('--chart-1', '#2563eb'), 2.0],
+        ['XBI', cssVar('--error', '#dc2626'), 2.2],
+        ['SPY', cssVar('--muted-foreground', '#6b7280'), 1.5]
+      ];
+      const wTrack = syms.map(() => 1.0);
+      const series = syms.map(([k, col, wd]) => ({ name: k, color: col, width: wd, values: [] }));
+      for (let i = startIdx; i < RAW_DATA.months.length; i++) {
+        syms.forEach(([k], idx) => {
+          wTrack[idx] *= (1 + (RAW_DATA.etf_m_pct[k][i] || 0) / 100);
+          series[idx].values.push(wTrack[idx]);
+        });
+      }
+      drawLineChart('canvasBioWealth', 'bioReadout', subM, series, {
+        logY: true,
+        showOosSplit: true,
+        yFormat: v => '$' + v.toFixed(2)
+      });
+
+      updateEventLab();
+    }
+
+    function updateEventLab() {
+      const priorP = parseFloat(document.getElementById('slPriorP').value);
+      const runup = parseFloat(document.getElementById('slRunup').value);
+      const outcome = document.getElementById('selEventOutcome').value;
+      document.getElementById('lblPriorP').textContent = priorP + '%';
+      document.getElementById('lblRunup').textContent = (runup >= 0 ? '+' : '') + runup + '%';
+
+      const valBest = 165, valMarginal = 86, valFail = 36;
+      const preFair = (priorP / 100) * valBest + (1 - priorP / 100) * valFail;
+      const postFair = outcome === 'best' ? valBest : (outcome === 'marginal' ? valMarginal : valFail);
+      const totalReactionPct = (postFair / preFair - 1) * 100;
+      const day0Gap = totalReactionPct - runup;
+
+      const dayLabels = [], carVals = [];
+      for (let d = -20; d <= 20; d++) {
+        dayLabels.push('t=' + (d >= 0 ? '+' + d : d));
+        if (d < -15) carVals.push(0);
+        else if (d < 0) carVals.push(runup * (d + 15) / 15);
+        else if (d === 0) carVals.push(runup + day0Gap * 0.94);
+        else carVals.push(totalReactionPct);
+      }
+
+      document.getElementById('eventReadoutCard').innerHTML =
+        `揭盲前估值隐含股价基准 <b>$${preFair.toFixed(0)}</b> → 揭盲后重估价值 <b>$${postFair}</b>。<br>` +
+        `• Day 0 跳空反应：<b style="color:${day0Gap >= 0 ? 'var(--success)' : 'var(--error)'}">${day0Gap >= 0 ? '+' : ''}${day0Gap.toFixed(1)}%</b> | 窗口累计 CAR：<b>${totalReactionPct >= 0 ? '+' : ''}${totalReactionPct.toFixed(1)}%</b>`;
+
+      drawLineChart('canvasEventStudy', null, dayLabels, [
+        { name: '累计异常收益 CAR (%)', values: carVals, color: cssVar('--chart-1', '#2563eb'), width: 2.6 }
+      ], { logY: false, yFormat: v => (v >= 0 ? '+' : '') + v.toFixed(0) + '%' });
+    }
+
+    // -------------------------------------------------------------
+    // Station 6: Decision Journal
+    // -------------------------------------------------------------
+    function updateJournalSummary() {
+      const w = getUserWeights();
+      const reb = document.getElementById('selReb').value;
+      const parts = Object.keys(w).filter(k => w[k] > 0).map(k => `${k}: ${(w[k] * 100).toFixed(0)}%`);
+      const el = document.getElementById('journalCurrentSummary');
+      if (el) el.textContent = `当前 $100,000 模拟组合配方：${parts.join(' + ')}  |  再平衡频率：${reb}`;
+    }
+
+    function generateJournalMarkdown() {
+      const w = getUserWeights();
+      const reb = document.getElementById('selReb').value;
+      const simFull = simulateMonthlyPortfolio(w, reb, '2005-01', '2099-12', 5.0);
+      const simOos = simulateMonthlyPortfolio(w, reb, '2018-01', '2099-12', 5.0);
+      const thesis = document.getElementById('txtThesis').value.trim() || '（待补充我的事前投资判断与风险承受边界）';
+      localStorage.setItem('usq_thesis', thesis);
+
+      const allocLine = Object.keys(w).filter(k => w[k] > 0).map(k => `${k} ${(w[k] * 100).toFixed(0)}%`).join(' / ');
+      const md = [
+        `# 模拟组合决策卡（记录于 ${RAW_DATA.latest_trading_date}）`,
+        ``,
+        `- **模拟本金**：$100,000（纯纸面模拟，单边交易成本 5 bps，无风险基准 FRED DTB3）`,
+        `- **目标权重**：\`${allocLine}\`（再平衡规则：\`${reb}\`）`,
+        `- **全历史体检 (2005至今)**：年化 \`${simFull.stP.cagr.toFixed(2)}%\` | 夏普 \`${simFull.stP.sharpe.toFixed(2)}\` | 月度最大回撤 \`${simFull.stP.maxDD.toFixed(1)}%\``,
+        `- **样本外表现 (2018至今)**：年化 \`${simOos.stP.cagr.toFixed(2)}%\` | 夏普 \`${simOos.stP.sharpe.toFixed(2)}\` | 月度最大回撤 \`${simOos.stP.maxDD.toFixed(1)}%\``,
+        ``,
+        `## 我的事前判断与配置理由`,
+        thesis,
+        ``,
+        `## 后续实际结果与复盘（留白待检验）`,
+        `- [ ] 1个月/1季度后回看：市场利率、宏观天气与医药催化剂是否如预期演变？`
+      ].join('\n');
+
+      document.getElementById('mdPreviewBox').textContent = md;
+    }
+
+    function copyJournalMarkdown() {
+      if (!document.getElementById('mdPreviewBox').textContent) generateJournalMarkdown();
+      navigator.clipboard.writeText(document.getElementById('mdPreviewBox').textContent).then(() => {
+        document.getElementById('copyStatus').textContent = '✅ 已复制到剪贴板！也可在 Streamlit 看板一键落盘到 reviews/';
+      });
+    }
+
+    // -------------------------------------------------------------
+    // Tab Switching & Lifecycle
+    // -------------------------------------------------------------
+    function switchTab(idx) {
+      activeTab = idx;
+      document.querySelectorAll('.station-panel').forEach((el, i) => {
+        el.classList.toggle('hidden', i !== idx);
+      });
+      document.querySelectorAll('#stationNav .tab-btn').forEach(btn => {
+        const isAct = parseInt(btn.dataset.tab, 10) === idx;
+        btn.style.background = isAct ? cssVar('--primary', '#2563eb') : cssVar('--card', 'transparent');
+        btn.style.color = isAct ? cssVar('--primary-foreground', '#ffffff') : cssVar('--foreground', '#111');
+      });
+      redrawCurrentTab();
+    }
+
+    function redrawCurrentTab() {
+      if (!RAW_DATA) return;
+      if (activeTab === 0) renderStation0();
+      else if (activeTab === 1) updateAllocLab();
+      else if (activeTab === 2) updateAlphaBetaLab();
+      else if (activeTab === 3) { renderFactorEncyclopedia(); updateFactorLab(); }
+      else if (activeTab === 4) renderStation4();
+      else if (activeTab === 5) initStation5();
+      else if (activeTab === 6) { updateJournalSummary(); generateJournalMarkdown(); }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('#stationNav .tab-btn').forEach(btn => {
+        btn.onclick = () => switchTab(parseInt(btn.dataset.tab, 10));
+      });
+      const savedThesis = localStorage.getItem('usq_thesis');
+      if (savedThesis) document.getElementById('txtThesis').value = savedThesis;
+
+      if (RAW_DATA) {
+        document.getElementById('dataRangeBadge').textContent =
+          `2005-01 至 ${RAW_DATA.latest_trading_date} 真实数据 | RF = FRED DTB3`;
+        initQuizzes();
+        initStation0();
+        initStation3();
+        initStation4();
+        switchTab(0);
+      }
+    });
+
+    window.addEventListener('resize', redrawCurrentTab);
+    window.addEventListener('themechange', redrawCurrentTab);
+  </script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-3">
+    <!-- Top Mode Switch -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap gap-1.5">
+        <button id="tabBio1" onclick="switchMode('species')" class="px-2.5 py-1 rounded border cursor-pointer font-semibold">① 医药三物种真实走势 (2015 / 2021 / 2006)</button>
+        <button id="tabBio2" onclick="switchMode('event')" class="px-2.5 py-1 rounded border cursor-pointer font-semibold">② 临床 III 期 / FDA 事件研究沙盒 (CAR)</button>
+      </div>
+      <span id="topHint" class="text-[var(--muted-foreground)] font-mono">数据源：Google Drive Paper_Portfolio_America</span>
+    </div>
+
+    <!-- PANEL 1: THREE SPECIES -->
+    <div id="panelSpecies" class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="setEra('2015-07')" id="era-2015-07" class="era-btn px-2 py-0.5 rounded border border-[var(--border)] cursor-pointer">2015-07 创新药高点至今</button>
+          <button onclick="setEra('2021-02')" id="era-2021-02" class="era-btn px-2 py-0.5 rounded border border-[var(--border)] cursor-pointer">2021-02 疫情泡沫顶至今</button>
+          <button onclick="setEra('2006-02')" id="era-2006-02" class="era-btn px-2 py-0.5 rounded border border-[var(--border)] cursor-pointer">2006-02 全周期 (20年)</button>
+        </div>
+        <span id="bioHover" class="font-mono text-[var(--muted-foreground)]">移入曲线看各月 $100k 净值</span>
+      </div>
+
+      <div id="bioKpis" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+      <canvas id="bioCanvas" class="w-full h-52 block rounded-lg bg-[var(--card)] border border-[var(--border)]"></canvas>
+      <div class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+        💡 <b>核心洞见</b>：<code>XLV</code>（礼来/强生/联合健康，成熟现金牛）与 <code>XBI</code>（上百家未盈利中小研发药企等权）完全不是同一种资产——高利率周期会同时杀掉 <code>XBI</code> 的远期估值并抬高临床融资成本（增发稀释）！
+      </div>
+    </div>
+
+    <!-- PANEL 2: CLINICAL EVENT STUDY -->
+    <div id="panelEvent" class="hidden space-y-3">
+      <div class="grid sm:grid-cols-12 gap-3 items-center text-xs">
+        <div class="sm:col-span-5 p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+          <div>
+            <div class="flex justify-between mb-1"><span>揭盲前市场隐含成功概率 p<sub>0</sub></span><span id="lblP0" class="font-mono font-bold">70%</span></div>
+            <input id="slP0" type="range" min="15" max="90" step="5" value="70" class="w-full accent-[var(--primary)] cursor-pointer" oninput="renderEvent()" />
+          </div>
+          <div>
+            <div class="flex justify-between mb-1"><span>揭盲前 15 日预期抢跑 (Run-up)</span><span id="lblRun" class="font-mono font-bold">+10%</span></div>
+            <input id="slRun" type="range" min="-5" max="25" step="5" value="10" class="w-full accent-[var(--primary)] cursor-pointer" oninput="renderEvent()" />
+          </div>
+          <div>
+            <div class="mb-1 font-semibold">Day 0 实际临床 / FDA 读出结果：</div>
+            <select id="selOut" onchange="renderEvent()" class="w-full bg-[var(--background)] border border-[var(--border)] rounded px-2 py-1.5 text-xs">
+              <option value="best">大超预期：Best-in-Class (HR=0.52) 安全性干净 → 估值 $150</option>
+              <option value="marginal" selected>勉强达标：p=0.042 但弱于竞品+3级肝毒信号 → 估值 $85</option>
+              <option value="fail">主要终点失败 / FDA 发出 CRL 拒绝信 → 残值 $20</option>
+            </select>
+          </div>
+          <div id="evMathBox" class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] leading-relaxed"></div>
+        </div>
+
+        <div class="sm:col-span-7 space-y-1.5">
+          <div class="text-xs font-mono text-[var(--muted-foreground)]">事件窗口 [-20, +20] 交易日扣除行业基准 XBI 后的累计异常收益 CAR (%)</div>
+          <canvas id="evCanvas" class="w-full h-52 block rounded-lg bg-[var(--card)] border border-[var(--border)]"></canvas>
+          <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+            ⚠️ <b>生统方法学红线（幸存者偏差）</b>：<code>yfinance</code> 只有今天还活着的药企；历史临床失败破产退市的小药企已消失——用现存个股回测生科策略 = 只纳入存活病例算生存率！
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <details class="text-xs pt-0.5 border-t border-[var(--card-border)]">
+      <summary class="font-semibold text-[var(--muted-foreground)] cursor-pointer select-none">💻 展开查看：事件研究法 CAR（间断时间序列 ITS）核心 6 行 Python 代码</summary>
+      <pre class="mt-2 p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs overflow-x-auto leading-relaxed"># 1. 用事件前清洁估计窗 [-140, -21] 交易日拟合个股对行业基准 XBI 的正常 β
+est = ret.iloc[pos - 140 : pos - 20]
+fit = sm.OLS(est["DRUG"], sm.add_constant(est["XBI"])).fit()
+# 2. 在事件窗 [-20, +20] 扣除行业正常波动，累加得净事件冲击 CAR
+evt = ret.iloc[pos - 20 : pos + 21]
+car = (evt["DRUG"] - (fit.params["const"] + fit.params["XBI"] * evt["XBI"])).cumsum()</pre>
+    </details>
+  </div>
+
+  <script>
+    const BIO = {"months":["2006-02","2006-03","2006-04","2006-05","2006-06","2006-07","2006-08","2006-09","2006-10","2006-11","2006-12","2007-01","2007-02","2007-03","2007-04","2007-05","2007-06","2007-07","2007-08","2007-09","2007-10","2007-11","2007-12","2008-01","2008-02","2008-03","2008-04","2008-05","2008-06","2008-07","2008-08","2008-09","2008-10","2008-11","2008-12","2009-01","2009-02","2009-03","2009-04","2009-05","2009-06","2009-07","2009-08","2009-09","2009-10","2009-11","2009-12","2010-01","2010-02","2010-03","2010-04","2010-05","2010-06","2010-07","2010-08","2010-09","2010-10","2010-11","2010-12","2011-01","2011-02","2011-03","2011-04","2011-05","2011-06","2011-07","2011-08","2011-09","2011-10","2011-11","2011-12","2012-01","2012-02","2012-03","2012-04","2012-05","2012-06","2012-07","2012-08","2012-09","2012-10","2012-11","2012-12","2013-01","2013-02","2013-03","2013-04","2013-05","2013-06","2013-07","2013-08","2013-09","2013-10","2013-11","2013-12","2014-01","2014-02","2014-03","2014-04","2014-05","2014-06","2014-07","2014-08","2014-09","2014-10","2014-11","2014-12","2015-01","2015-02","2015-03","2015-04","2015-05","2015-06","2015-07","2015-08","2015-09","2015-10","2015-11","2015-12","2016-01","2016-02","2016-03","2016-04","2016-05","2016-06","2016-07","2016-08","2016-09","2016-10","2016-11","2016-12","2017-01","2017-02","2017-03","2017-04","2017-05","2017-06","2017-07","2017-08","2017-09","2017-10","2017-11","2017-12","2018-01","2018-02","2018-03","2018-04","2018-05","2018-06","2018-07","2018-08","2018-09","2018-10","2018-11","2018-12","2019-01","2019-02","2019-03","2019-04","2019-05","2019-06","2019-07","2019-08","2019-09","2019-10","2019-11","2019-12","2020-01","2020-02","2020-03","2020-04","2020-05","2020-06","2020-07","2020-08","2020-09","2020-10","2020-11","2020-12","2021-01","2021-02","2021-03","2021-04","2021-05","2021-06","2021-07","2021-08","2021-09","2021-10","2021-11","2021-12","2022-01","2022-02","2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11"],"SPY":[87.83,89.28,90.41,87.69,87.92,88.31,90.24,92.67,95.59,97.5,98.8,100.28,98.32,99.46,103.86,107.39,105.82,102.5,103.82,107.84,109.3,105.07,103.88,97.6,95.08,94.23,98.72,100.21,91.84,91.01,92.42,83.72,69.89,65.02,65.66,60.27,53.79,58.27,64.06,67.81,67.76,72.82,75.51,78.19,76.68,81.41,82.96,79.95,82.44,87.46,88.81,81.76,77.53,82.82,79.1,86.18,89.47,89.47,95.45,97.68,101.07,101.08,104.01,102.84,101.11,99.09,93.64,87.14,96.65,96.26,97.26,101.77,106.19,109.61,108.87,102.33,106.49,107.75,110.45,113.25,111.19,111.82,112.81,118.59,120.1,124.66,127.06,130.06,128.32,134.95,130.91,135.05,141.3,145.49,149.26,144.0,150.55,151.8,152.86,156.41,159.64,157.49,163.71,161.45,165.25,169.79,169.36,164.34,173.58,170.85,172.53,174.75,171.2,175.07,164.4,160.2,173.83,174.46,171.45,162.91,162.78,173.73,174.41,177.38,178.0,184.49,184.71,184.72,181.52,188.2,192.02,195.45,203.13,203.39,205.41,208.31,209.63,213.94,214.57,218.89,224.05,230.9,233.7,246.87,237.89,231.37,232.57,238.22,239.59,248.47,256.4,257.92,240.1,244.55,223.02,240.88,248.68,253.19,263.53,246.72,263.89,267.88,263.4,268.52,274.46,284.39,292.65,292.54,269.38,235.74,265.68,278.33,283.27,299.95,320.89,308.87,301.17,333.93,346.3,342.77,352.31,368.3,387.79,390.33,399.09,408.83,421.0,401.38,429.54,426.09,445.79,422.28,409.82,425.22,387.9,388.78,356.72,389.57,373.67,339.13,366.69,387.07,364.77,387.71,377.96,391.97,398.23,400.07,426.0,439.94,432.79,412.26,403.31,440.15,460.25,467.58,491.98,508.07,487.58,512.25,530.32,536.74,549.28,560.82,555.81,588.96,574.79,590.22,582.73,550.26,545.49,579.77,609.57,623.6,636.4,659.07,674.78,676.1,676.64,686.61,680.67,647.06,715.04,752.67,744.92,745.18,765.15,762.63,755.72,718.78],"XLV":[22.78,22.49,21.8,21.34,21.35,22.51,23.15,23.51,23.59,23.56,23.81,24.53,23.96,24.01,25.76,26.21,25.33,24.12,24.68,25.45,25.92,26.25,25.51,24.35,23.7,22.62,22.84,23.28,22.3,23.29,23.78,22.01,19.48,18.25,19.56,19.33,16.93,17.95,17.93,19.15,19.6,20.77,21.33,21.46,21.01,22.96,23.38,23.54,23.63,24.26,23.32,21.8,21.4,21.68,21.33,23.26,23.78,23.09,24.15,24.29,25.05,25.5,27.14,27.81,27.5,26.41,25.85,24.69,26.12,26.37,27.15,28.02,28.31,29.58,29.5,28.43,30.06,30.36,30.71,31.88,31.81,31.98,31.86,34.28,34.72,36.87,37.98,38.61,38.38,41.13,39.68,40.95,42.71,44.73,45.06,45.48,48.31,47.7,47.4,48.76,49.8,49.86,52.28,52.5,55.26,57.19,56.38,57.12,59.57,59.95,59.3,61.97,61.72,63.55,58.49,55.15,59.41,59.22,60.24,55.59,55.39,56.89,58.57,59.88,60.43,63.37,61.31,61.0,56.98,58.16,58.57,59.92,63.71,63.41,64.38,64.87,67.84,68.39,69.59,70.23,69.69,71.72,71.33,76.0,72.59,70.47,71.21,71.34,72.52,77.27,80.62,83.0,77.37,83.63,75.8,79.45,80.31,80.7,78.51,76.76,81.83,80.5,80.02,79.94,84.04,88.24,91.31,88.87,83.02,79.79,89.83,92.79,90.52,95.46,97.93,95.79,92.32,99.66,103.45,104.9,102.69,106.83,111.03,113.1,115.7,121.4,124.21,117.36,123.37,119.6,130.38,121.44,120.27,127.17,120.95,122.75,119.55,123.43,116.31,113.35,124.25,130.12,127.67,125.33,119.52,122.14,125.98,120.6,125.74,127.09,126.2,122.46,118.47,124.91,130.31,134.13,138.38,141.67,134.57,137.8,140.32,144.05,151.34,148.83,141.92,142.44,133.54,142.56,144.56,142.28,136.88,129.25,131.97,127.7,134.56,136.88,141.88,155.06,152.9,152.84,158.24,145.41,144.79,148.25,158.06,161.93,169.89,168.42,184.87,184.72],"IBB":[26.84,26.29,24.78,23.36,23.2,22.81,23.53,23.54,25.39,25.55,24.81,25.48,24.64,24.18,26.14,25.97,24.96,24.37,25.25,26.51,27.67,26.92,25.93,24.98,24.35,24.21,24.8,25.4,24.6,28.46,27.5,26.05,22.86,20.92,22.75,22.65,20.19,21.24,20.97,21.65,23.3,25.21,25.06,26.05,23.5,25.11,26.2,26.67,27.34,29.12,29.21,26.01,24.82,25.94,25.16,27.78,28.76,28.15,30.09,30.19,30.5,32.26,34.61,35.22,34.35,33.47,30.99,30.07,31.64,32.92,33.61,37.37,38.35,39.73,40.4,39.7,41.94,43.18,44.01,46.12,42.65,44.88,44.42,47.12,47.84,51.77,55.77,58.1,56.3,64.06,62.74,67.87,66.49,72.59,73.53,79.63,85.62,76.55,74.56,77.58,83.36,81.35,89.69,88.76,96.22,98.58,98.4,104.34,109.47,111.4,108.23,118.41,119.7,124.1,110.95,98.41,105.59,108.48,109.77,86.65,82.44,84.67,86.99,90.83,83.6,94.02,91.25,94.06,83.41,89.06,86.26,90.39,96.62,95.43,96.85,92.98,100.95,103.89,108.53,108.65,102.33,102.84,104.44,111.59,105.73,104.41,101.39,106.09,107.58,114.11,119.7,119.48,101.97,106.9,94.49,107.48,110.47,109.67,104.39,98.08,107.11,103.73,101.05,97.75,105.45,117.54,118.51,111.92,111.99,106.0,122.0,132.57,134.62,132.34,133.55,133.42,128.7,142.85,149.33,158.35,154.7,148.55,152.57,149.92,161.49,163.59,170.0,159.66,157.6,152.29,150.75,130.25,124.53,128.82,115.33,115.35,116.33,122.71,120.12,115.82,127.34,135.2,130.11,135.33,126.04,128.07,129.41,125.21,125.89,128.23,127.63,121.42,112.87,120.07,135.0,133.54,135.99,136.49,126.25,133.17,136.53,147.19,147.38,145.03,139.74,140.99,131.75,138.18,136.55,127.57,126.25,121.4,126.18,132.42,137.86,144.08,159.06,173.48,168.61,172.27,175.21,168.82,168.66,172.15,190.18,186.4,209.04,210.53,217.61,219.49],"XBI":[16.75,15.84,15.06,14.16,14.46,14.18,14.66,14.36,15.98,15.92,14.54,15.06,15.18,15.21,16.56,16.94,16.07,15.9,17.59,18.34,19.15,19.19,18.76,17.71,16.97,16.92,17.65,18.95,18.42,22.12,20.57,19.23,17.1,15.69,17.15,16.87,14.8,15.4,14.52,15.06,16.25,17.72,17.34,17.21,14.97,16.09,17.21,17.73,18.06,19.23,19.36,17.36,16.61,17.61,16.83,19.05,19.1,19.02,20.24,19.83,20.07,21.42,23.67,24.14,23.45,22.82,20.26,19.09,21.21,20.94,21.3,24.58,24.66,25.81,26.09,25.8,28.38,28.83,28.4,29.97,26.89,28.51,28.26,30.57,30.21,32.13,34.03,35.72,33.55,39.44,38.38,41.59,38.32,42.02,41.94,48.39,52.74,45.99,41.55,42.71,49.91,47.38,52.49,50.73,55.74,58.48,60.8,65.1,69.99,73.61,67.35,77.74,82.48,83.53,72.62,61.1,65.4,70.96,69.06,49.73,47.12,50.88,53.12,57.17,53.31,61.18,59.23,65.37,55.37,61.8,58.39,64.02,69.26,68.42,70.49,66.81,76.28,77.25,82.85,85.59,82.7,82.25,83.95,92.36,89.38,86.83,86.09,93.7,94.27,94.37,99.17,95.02,78.41,80.92,71.12,82.87,88.36,89.75,84.46,78.75,86.94,84.93,79.67,75.59,80.92,92.84,94.28,88.35,88.41,76.77,92.58,102.66,110.99,108.4,110.86,110.56,111.89,132.16,139.85,151.87,147.03,134.79,135.76,127.29,134.55,122.63,132.0,124.92,124.02,115.54,111.25,92.84,89.26,89.31,73.36,68.35,73.8,80.62,83.17,78.82,81.63,83.09,82.48,88.34,82.33,75.73,79.69,83.39,82.68,83.76,78.7,72.56,65.81,75.05,88.74,86.9,97.82,94.31,84.1,88.58,92.26,98.58,100.77,98.33,96.57,99.15,89.64,92.23,88.29,80.72,82.57,78.82,82.55,85.27,89.44,99.77,112.23,122.63,121.81,124.63,127.25,127.6,131.2,136.56,158.25,147.01,162.5,157.68,155.98,156.82]};
+
+    const COLORS = { SPY: '#2563eb', XLV: '#16a34a', IBB: '#d97706', XBI: '#dc2626' };
+    let curEra = '2015-07';
+    let curStartIdx = 0;
+
+    function switchMode(m) {
+      document.getElementById('panelSpecies').classList.toggle('hidden', m !== 'species');
+      document.getElementById('panelEvent').classList.toggle('hidden', m !== 'event');
+      const b1 = document.getElementById('tabBio1'), b2 = document.getElementById('tabBio2');
+      b1.style.background = m === 'species' ? 'var(--primary)' : 'var(--card)';
+      b1.style.color = m === 'species' ? 'var(--primary-foreground)' : 'var(--foreground)';
+      b2.style.background = m === 'event' ? 'var(--primary)' : 'var(--card)';
+      b2.style.color = m === 'event' ? 'var(--primary-foreground)' : 'var(--foreground)';
+      if (m === 'species') drawBio(); else renderEvent();
+    }
+
+    function setEra(ym) {
+      curEra = ym;
+      curStartIdx = Math.max(0, BIO.months.findIndex(m => m >= ym));
+      document.querySelectorAll('.era-btn').forEach(b => {
+        const on = b.id === 'era-' + ym;
+        b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+        b.style.fontWeight = on ? '700' : '400';
+      });
+      drawBio();
+    }
+
+    function drawBio() {
+      const syms = ['SPY', 'XLV', 'IBB', 'XBI'];
+      const n = BIO.months.length - curStartIdx;
+      const yrs = Math.max(0.5, (n - 1) / 12);
+
+      // KPIs
+      let kHtml = '';
+      const norm = {};
+      let minV = Infinity, maxV = -Infinity;
+      syms.forEach(s => {
+        const base = BIO[s][curStartIdx];
+        const arr = BIO[s].slice(curStartIdx).map(v => (v / base) * 100);
+        norm[s] = arr;
+        let pk = 100, dd = 0;
+        arr.forEach(v => {
+          if (v < minV) minV = v;
+          if (v > maxV) maxV = v;
+          if (v > pk) pk = v;
+          const d = v / pk - 1;
+          if (d < dd) dd = d;
+        });
+        const end = arr[arr.length - 1];
+        const cagr = (Math.pow(end / 100, 1 / yrs) - 1) * 100;
+        kHtml += `
+          <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+            <div class="flex items-center gap-1.5 font-bold"><span style="display:inline-block;width:8px;height:8px;border-radius:99px;background:${COLORS[s]}"></span>${s}</div>
+            <div class="font-mono font-bold text-sm mt-0.5">$${Math.round(end * 1000).toLocaleString()}</div>
+            <div class="font-mono text-xs text-[var(--muted-foreground)]">年化 ${cagr >= 0 ? '+' : ''}${cagr.toFixed(1)}% | 回撤 ${(dd * 100).toFixed(0)}%</div>
+          </div>`;
+      });
+      document.getElementById('bioKpis').innerHTML = kHtml;
+
+      const canvas = document.getElementById('bioCanvas');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const W = Math.max(300, rect.width), H = Math.max(170, rect.height);
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const st = getComputedStyle(document.documentElement);
+      const fg = st.getPropertyValue('--muted-foreground').trim() || '#64748b';
+      const border = st.getPropertyValue('--border').trim() || '#cbd5e1';
+      const pad = { l: 46, r: 14, t: 14, b: 24 };
+      const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+      const yMinL = Math.log(Math.max(30, minV * 0.9)), yMaxL = Math.log(maxV * 1.12);
+      const sx = i => pad.l + (i / Math.max(1, n - 1)) * pw;
+      const sy = v => pad.t + ((yMaxL - Math.log(Math.max(30, v))) / (yMaxL - yMinL)) * ph;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = border; ctx.lineWidth = 1; ctx.fillStyle = fg; ctx.font = '11px monospace';
+      [50, 100, 200, 400, 800].forEach(val => {
+        if (val >= minV * 0.85 && val <= maxV * 1.15) {
+          const y = sy(val);
+          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+          ctx.fillText(`$${val}k`, 4, y + 4);
+        }
+      });
+      for (let k = 0; k <= 4; k++) {
+        const i = Math.round((k / 4) * (n - 1));
+        ctx.fillText(BIO.months[curStartIdx + i].slice(0, 4), sx(i) - 12, H - 6);
+      }
+
+      syms.forEach(s => {
+        ctx.strokeStyle = COLORS[s];
+        ctx.lineWidth = s === 'XBI' ? 2.4 : 1.9;
+        ctx.beginPath();
+        norm[s].forEach((v, i) => { i === 0 ? ctx.moveTo(sx(i), sy(v)) : ctx.lineTo(sx(i), sy(v)); });
+        ctx.stroke();
+      });
+
+      canvas._norm = norm;
+      canvas._n = n;
+      canvas._pad = pad;
+    }
+
+    document.getElementById('bioCanvas').addEventListener('mousemove', e => {
+      const c = e.target;
+      if (!c._norm) return;
+      const rect = c.getBoundingClientRect();
+      const i = Math.max(0, Math.min(c._n - 1, Math.round(((e.clientX - rect.left - c._pad.l) / (rect.width - c._pad.l - c._pad.r)) * (c._n - 1))));
+      document.getElementById('bioHover').textContent =
+        `${BIO.months[curStartIdx + i]} | SPY:$${c._norm.SPY[i].toFixed(0)}k XLV:$${c._norm.XLV[i].toFixed(0)}k IBB:$${c._norm.IBB[i].toFixed(0)}k XBI:$${c._norm.XBI[i].toFixed(0)}k`;
+    });
+
+    function renderEvent() {
+      const p0 = parseInt(document.getElementById('slP0').value, 10);
+      const run = parseInt(document.getElementById('slRun').value, 10);
+      const out = document.getElementById('selOut').value;
+      document.getElementById('lblP0').textContent = `${p0}%`;
+      document.getElementById('lblRun').textContent = `${run >= 0 ? '+' : ''}${run}%`;
+
+      const vSucc = 150, vMarg = 85, vFail = 20;
+      const preVal = (p0 / 100) * vSucc + (1 - p0 / 100) * vFail;
+      const postVal = out === 'best' ? vSucc : (out === 'marginal' ? vMarg : vFail);
+      const totalJump = (postVal / preVal - 1) * 100;
+
+      const col = totalJump >= 0 ? 'var(--success)' : 'var(--error)';
+      document.getElementById('evMathBox').innerHTML = `
+        <div>揭盲前市场期望定价：<code>${p0}%×$150 + ${100 - p0}%×$20 = <b>$${preVal.toFixed(1)}</b></code></div>
+        <div class="mt-1">读出后重估商业价值：<b>$${postVal}</b> → 相对事前定价净变动 <b style="color:${col}">${totalJump >= 0 ? '+' : ''}${totalJump.toFixed(1)}%</b></div>
+      `;
+
+      const days = [];
+      const car = [];
+      for (let d = -20; d <= 20; d++) {
+        days.push(d);
+        if (d < -15) car.push(0);
+        else if (d < 0) car.push(run * (d + 15) / 15);
+        else car.push(totalJump * (d === 0 ? 0.94 : 1.0));
+      }
+
+      const canvas = document.getElementById('evCanvas');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const W = Math.max(280, rect.width), H = Math.max(170, rect.height);
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const st = getComputedStyle(document.documentElement);
+      const fg = st.getPropertyValue('--muted-foreground').trim() || '#64748b';
+      const border = st.getPropertyValue('--border').trim() || '#cbd5e1';
+      const pad = { l: 42, r: 14, t: 16, b: 24 };
+      const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+      const yMin = Math.min(-45, Math.min(...car) - 10), yMax = Math.max(45, Math.max(...car) + 10);
+      const sx = d => pad.l + ((d + 20) / 40) * pw;
+      const sy = v => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = border; ctx.lineWidth = 1; ctx.fillStyle = fg; ctx.font = '11px monospace';
+      ctx.beginPath(); ctx.moveTo(pad.l, sy(0)); ctx.lineTo(W - pad.r, sy(0)); ctx.stroke();
+      ctx.fillText('0%', 12, sy(0) + 4);
+      ctx.fillText(`${Math.round(yMax)}%`, 4, pad.t + 8);
+      ctx.fillText(`${Math.round(yMin)}%`, 4, H - pad.b);
+
+      [-20, -10, 0, 10, 20].forEach(d => { ctx.fillText(`t${d >= 0 ? '+' : ''}${d}`, sx(d) - 10, H - 6); });
+
+      // Day 0 dashed line
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#dc2626';
+      ctx.beginPath(); ctx.moveTo(sx(0), pad.t); ctx.lineTo(sx(0), H - pad.b); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = '#dc2626';
+      ctx.fillText('Day 0 揭盲', sx(0) + 4, pad.t + 11);
+
+      // CAR line
+      ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      days.forEach((d, i) => { i === 0 ? ctx.moveTo(sx(d), sy(car[i])) : ctx.lineTo(sx(d), sy(car[i])); });
+      ctx.stroke();
+    }
+
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('panelSpecies').classList.contains('hidden')) drawBio();
+      else renderEvent();
+    });
+    setEra('2015-07');
+    switchMode('species');
+  </script>
+</body>
+</html>

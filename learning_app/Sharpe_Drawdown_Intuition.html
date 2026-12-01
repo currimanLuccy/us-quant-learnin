@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-3.5">
+    <!-- Top preset bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--card-border)]">
+      <div class="text-xs text-[var(--muted-foreground)]">点选真实组合或拖动滑块，看<b>夏普比率 = 净疗效 ÷ 颠簸标准差</b>怎么算出来：</div>
+      <div class="flex flex-wrap gap-1.5 text-xs">
+        <button onclick="setCase(10.5, 1.7, 18.9, -55.2, 'spy')" id="btn-spy" class="case-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-medium cursor-pointer">100% 标普 SPY</button>
+        <button onclick="setCase(8.0, 1.7, 10.3, -29.8, '6040')" id="btn-6040" class="case-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-medium cursor-pointer">经典 60/40 股债</button>
+        <button onclick="setCase(7.3, 1.7, 8.2, -21.8, 'ew4')" id="btn-ew4" class="case-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-medium cursor-pointer">四资产等权</button>
+        <button onclick="setCase(3.5, 4.2, 12.0, -18.0, 'bad')" id="btn-bad" class="case-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] font-medium cursor-pointer">反例：瞎折腾不如存国债</button>
+      </div>
+    </div>
+
+    <!-- Sliders + Equation Output -->
+    <div class="grid sm:grid-cols-12 gap-4 items-center">
+      <div class="sm:col-span-6 space-y-2.5 text-xs">
+        <div>
+          <div class="flex justify-between mb-1">
+            <span>① 年化收益率 R<sub>p</sub>（治疗组总效果）</span>
+            <span id="valRp" class="font-mono tabular-nums font-bold">8.0%</span>
+          </div>
+          <input id="slRp" type="range" min="-2" max="22" step="0.5" value="8.0" class="w-full accent-[var(--primary)] cursor-pointer" oninput="onSlide()" />
+        </div>
+        <div>
+          <div class="flex justify-between mb-1">
+            <span>② 无风险利率 R<sub>f</sub> · DTB3（安慰剂保底利息）</span>
+            <span id="valRf" class="font-mono tabular-nums font-bold">1.7%</span>
+          </div>
+          <input id="slRf" type="range" min="0" max="6" step="0.1" value="1.7" class="w-full accent-[var(--primary)] cursor-pointer" oninput="onSlide()" />
+        </div>
+        <div>
+          <div class="flex justify-between mb-1">
+            <span>③ 年化波动率 σ<sub>p</sub>（心跳颠簸标准差 SD）</span>
+            <span id="valVol" class="font-mono tabular-nums font-bold">10.3%</span>
+          </div>
+          <input id="slVol" type="range" min="3" max="35" step="0.5" value="10.3" class="w-full accent-[var(--primary)] cursor-pointer" oninput="onSlide()" />
+        </div>
+      </div>
+
+      <div class="sm:col-span-6 p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5 text-xs">
+        <div class="flex items-baseline justify-between gap-2">
+          <span class="text-[var(--muted-foreground)] font-medium">夏普比率 (Sharpe ↔ Cohen's d)</span>
+          <span id="sharpeBig" class="text-2xl font-mono tabular-nums font-bold">0.61</span>
+        </div>
+
+        <div id="formulaLine" class="font-mono tabular-nums text-xs p-2 rounded bg-[var(--background)] border border-[var(--border)]"></div>
+
+        <!-- Ruler Gauge -->
+        <div class="space-y-1 pt-0.5">
+          <div class="relative h-2.5 w-full rounded-full overflow-hidden bg-[var(--secondary)]">
+            <div id="gaugeMarker" class="absolute top-0 bottom-0 w-2.5 rounded-full bg-[var(--primary)] transition-all duration-150"></div>
+          </div>
+          <div class="flex justify-between text-xs text-[var(--muted-foreground)] font-mono">
+            <span>&lt;0 白忙活</span>
+            <span>0.5 大盘线</span>
+            <span>0.7+ 优秀配置</span>
+            <span>&gt;1.5 查泄漏!</span>
+          </div>
+        </div>
+
+        <div id="verdictText" class="text-xs leading-relaxed pt-1 border-t border-[var(--border)]"></div>
+      </div>
+    </div>
+
+    <!-- Minimal Python Reference (2C) -->
+    <details class="text-xs pt-1 border-t border-[var(--card-border)]">
+      <summary class="font-semibold text-[var(--muted-foreground)] cursor-pointer select-none">💻 展开查看：算这 4 个核心体检指标只需要 6 行 Python 代码（对应 src/metrics.py）</summary>
+      <pre class="mt-2 p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs overflow-x-auto leading-relaxed">daily_ret = prices.pct_change().dropna()                 # 1. 每日涨跌幅
+excess_ret = daily_ret - rf_dtb3_daily                   # 2. 减去当日 DTB3 无风险利息（扣安慰剂）
+cagr = (1 + daily_ret).prod() ** (252 / len(daily_ret)) - 1   # 3. 年化复利收益率 CAGR
+ann_vol = daily_ret.std() * (252 ** 0.5)                 # 4. 年化波动率 σ（日标准差 × √252交易日）
+sharpe = (excess_ret.mean() * 252) / (excess_ret.std() * (252 ** 0.5))  # 5. 夏普 = 年化净超额 ÷ 年化波动
+max_dd = ((1 + daily_ret).cumprod() / (1 + daily_ret).cumprod().cummax() - 1).min()  # 6. 最大回撤（距最高点最深跌幅）</pre>
+    </details>
+  </div>
+
+  <script>
+    let currentDD = -29.8;
+    let activeId = '6040';
+
+    function setCase(rp, rf, vol, dd, id) {
+      document.getElementById('slRp').value = rp;
+      document.getElementById('slRf').value = rf;
+      document.getElementById('slVol').value = vol;
+      currentDD = dd;
+      activeId = id;
+      render();
+    }
+
+    function onSlide() {
+      currentDD = null;
+      activeId = null;
+      render();
+    }
+
+    function render() {
+      const rp = parseFloat(document.getElementById('slRp').value);
+      const rf = parseFloat(document.getElementById('slRf').value);
+      const vol = parseFloat(document.getElementById('slVol').value);
+      const excess = rp - rf;
+      const sharpe = excess / vol;
+
+      document.getElementById('valRp').textContent = `${rp.toFixed(1)}%`;
+      document.getElementById('valRf').textContent = `${rf.toFixed(1)}%`;
+      document.getElementById('valVol').textContent = `${vol.toFixed(1)}%`;
+
+      document.querySelectorAll('.case-btn').forEach(btn => {
+        const isSel = btn.id === `btn-${activeId}`;
+        btn.style.borderColor = isSel ? 'var(--primary)' : 'var(--border)';
+        btn.style.fontWeight = isSel ? '700' : '500';
+      });
+
+      const shEl = document.getElementById('sharpeBig');
+      shEl.textContent = sharpe.toFixed(2);
+      shEl.style.color = sharpe < 0 ? 'var(--error)' : (sharpe >= 0.62 ? 'var(--success)' : 'var(--foreground)');
+
+      document.getElementById('formulaLine').textContent =
+        `(${rp.toFixed(1)}% - ${rf.toFixed(1)}%) ÷ ${vol.toFixed(1)}% = ${excess >= 0 ? '+' : ''}${excess.toFixed(1)}% 净超额 ÷ ${vol.toFixed(1)}% 波动 = ${sharpe.toFixed(2)}`;
+
+      // Map sharpe in [-0.3, 1.7] -> [0%, 96%]
+      const pct = Math.max(0, Math.min(96, ((sharpe + 0.3) / 2.0) * 96));
+      document.getElementById('gaugeMarker').style.left = `${pct}%`;
+
+      const estDD = currentDD !== null ? `实盘最大回撤 ${currentDD.toFixed(1)}%` : `经验估算最大回撤约 -${Math.min(75, Math.round(vol * 2.6))}%`;
+      let msg = '';
+      if (sharpe <= 0) {
+        msg = `❌ <b>疗效不如安慰剂</b>：冒着每年 ±${vol.toFixed(1)}% 的心跳颠簸，赚得还没躺买 3 个月国库券（${rf.toFixed(1)}%）多！`;
+      } else if (sharpe < 0.58) {
+        msg = `⚖️ <b>单资产及格线</b>（${estDD}）：每承受 1% 波动换来 ${sharpe.toFixed(2)}% 净超额。全仓标普 500 长期就在 0.53 左右——赚得多，但危机时颠簸剧烈。`;
+      } else if (sharpe <= 1.15) {
+        msg = `✅ <b>高性价比稳健配置</b>（${estDD}）：虽然总收益未必最高，但靠股债金低相关把分母（波动率）砍了近一半，拿得住、睡得着！`;
+      } else {
+        msg = `🚨 <b>高能预警（生统审稿直觉）</b>：扣费后长周期夏普 &gt; 1.2 极其罕见！若某回测宣称夏普 2.0+，请第一时间排查<b>前视偏差（数据泄漏）</b>与<b>幸存者偏差</b>！`;
+      }
+      document.getElementById('verdictText').innerHTML = msg;
+    }
+
+    setCase(8.0, 1.7, 10.3, -29.8, '6040');
+  </script>
+</body>
+</html>

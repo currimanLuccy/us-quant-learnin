@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-3">
+    <!-- Top Chart Tabs -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap gap-1.5">
+        <button id="t0" onclick="showTab(0)" class="tbtn px-2.5 py-1 rounded border cursor-pointer font-semibold">① 各周期资产收益 &amp; 夏普</button>
+        <button id="t1" onclick="showTab(1)" class="tbtn px-2.5 py-1 rounded border cursor-pointer font-semibold">② 资产 vs 宏观相关性</button>
+        <button id="t2" onclick="showTab(2)" class="tbtn px-2.5 py-1 rounded border cursor-pointer font-semibold">③ 分周期 9×9 资产间相关性</button>
+        <button id="t3" onclick="showTab(3)" class="tbtn px-2.5 py-1 rounded border cursor-pointer font-semibold">④ 月末切换回测实证</button>
+      </div>
+      <span class="px-2 py-0.5 rounded bg-[var(--secondary)] font-mono text-xs font-bold">当前 2026-11：Q4 滞胀高息恐慌期</span>
+    </div>
+
+    <!-- TAB 0: Regime Return & Sharpe Heatmap -->
+    <div id="p0" class="panel space-y-2.5 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-[var(--muted-foreground)]">严格零前视偏差：月末 <code>t</code> 观测宏观周期 → 统计下月 <code>t+1</code> 真实表现（2005–2026，共 261 个月）</span>
+        <div class="flex gap-1.5">
+          <button id="mRet" onclick="setMetric('ann_ret')" class="px-2 py-0.5 rounded border cursor-pointer font-semibold">年化收益率 (%)</button>
+          <button id="mSh" onclick="setMetric('ann_sharpe')" class="px-2 py-0.5 rounded border cursor-pointer font-semibold">超额夏普 (扣DTB3)</button>
+        </div>
+      </div>
+      <div id="tblRegimePerf" class="overflow-x-auto"></div>
+      <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs leading-relaxed">
+        💡 <b>关键反直觉发现</b>：① <code>Q2 低通胀恐慌期</code> 下月往往爆发暴力反弹（QQQ 年化 +42%），因此<b>绝不能在恐慌期把股票全清仓</b>；② <code>Q3 过热期</code> 股债双杀，大宗商品 <code>DBC</code> (+11%)、能源 <code>XLE</code> (+8.6%)、必选消费 <code>XLP</code> (+7.4%) 抗跌；③ <b>当前所处的 <code>Q4 滞胀高息恐慌期</code></b>，历史下月表现最好的是 <code>GLD</code> (+15.2%, 夏普 0.58)、<code>XLE</code> (+11.5%)、<code>XLV</code> (+8.0%, 夏普 0.34) 与 <code>TLT/IEF</code>。
+      </div>
+    </div>
+
+    <!-- TAB 1: Asset vs Macro Factor Correlation -->
+    <div id="p1" class="panel hidden space-y-2.5 text-xs">
+      <div class="text-[var(--muted-foreground)]">月度收益率与五大宏观指标的 Pearson 相关系数（红=正相关同向涨跌，蓝=负相关反向对冲）：</div>
+      <div id="tblMacroCorr" class="overflow-x-auto"></div>
+      <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs leading-relaxed">
+        🧭 <b>物理级规律一目了然</b>：<code>IEF/TLT</code> 对 10 年利率变化相关度达 <b>-0.99 / -0.94</b>（纯利率跷跷板）；<code>DBC/XLE</code> 对利率上升呈 <b>+0.28 / +0.25 正相关</b>（天然抗加息抗通胀）；<code>SPY/QQQ</code> 对 <code>ΔVIX</code> 为 <b>-0.77 / -0.66</b>，而 <code>IEF/TLT/GLD</code> 几乎免疫 VIX 飙升！
+      </div>
+    </div>
+
+    <!-- TAB 2: Inter-Asset 9x9 Correlation Matrix per Regime -->
+    <div id="p2" class="panel hidden space-y-2.5 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-semibold">点击切换 4 大经济周期，观察「股债相关性」如何在高通胀期反水：</span>
+        <div class="flex flex-wrap gap-1">
+          <button onclick="setCorrReg('Q1_Goldilocks')" id="cr-Q1_Goldilocks" class="crbtn px-2 py-0.5 rounded border cursor-pointer">Q1 温和扩张 (126月)</button>
+          <button onclick="setCorrReg('Q2_Deflation_Stress')" id="cr-Q2_Deflation_Stress" class="crbtn px-2 py-0.5 rounded border cursor-pointer">Q2 低通胀恐慌 (49月)</button>
+          <button onclick="setCorrReg('Q3_Overheating')" id="cr-Q3_Overheating" class="crbtn px-2 py-0.5 rounded border cursor-pointer">Q3 高通胀过热 (33月)</button>
+          <button onclick="setCorrReg('Q4_Stagflation_Stress')" id="cr-Q4_Stagflation_Stress" class="crbtn px-2 py-0.5 rounded border cursor-pointer">Q4 滞胀恐慌·当前 (53月)</button>
+        </div>
+      </div>
+      <div id="tblAssetCorr" class="overflow-x-auto"></div>
+      <div id="corrNote" class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs leading-relaxed"></div>
+    </div>
+
+    <!-- TAB 3: Backtest Comparison of Monthly Regime Switching -->
+    <div id="p3" class="panel hidden space-y-2.5 text-xs">
+      <div class="text-[var(--muted-foreground)]">2006-02 ~ 2026-11 日频严格回测（月末信号次日成交，扣单边 5bp 交易成本与 DTB3 无风险利率）：</div>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse font-mono tabular-nums text-xs">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-1.5 text-left font-sans">策略方案</th>
+              <th class="py-1.5 text-right">全期年化</th>
+              <th class="py-1.5 text-right">全期夏普</th>
+              <th class="py-1.5 text-right">样本外(18-26)夏普</th>
+              <th class="py-1.5 text-right">最大回撤(全期/OOS)</th>
+              <th class="py-1.5 text-right">年均换手</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="bg-[var(--secondary)] font-bold">
+              <td class="py-1.5 pr-2 font-sans">✨ 方案 1：70%核心+30%月末周期倾斜</td>
+              <td class="py-1.5 px-1 text-right">11.53%</td>
+              <td class="py-1.5 px-1 text-right" style="color:var(--success)">0.80</td>
+              <td class="py-1.5 px-1 text-right" style="color:var(--success)">0.76</td>
+              <td class="py-1.5 px-1 text-right">-28.1% / -21.9%</td>
+              <td class="py-1.5 pl-1 text-right">79%</td>
+            </tr>
+            <tr class="border-b border-[var(--border)]/60">
+              <td class="py-1.5 pr-2 font-sans">⚠️ 方案 2：100%激进全仓周期切换</td>
+              <td class="py-1.5 px-1 text-right">8.03%</td>
+              <td class="py-1.5 px-1 text-right">0.56</td>
+              <td class="py-1.5 px-1 text-right" style="color:var(--error)">0.41</td>
+              <td class="py-1.5 px-1 text-right">-25.2% / -25.2%</td>
+              <td class="py-1.5 pl-1 text-right">151%</td>
+            </tr>
+            <tr class="border-b border-[var(--border)]/60">
+              <td class="py-1.5 pr-2 font-sans">💼 对照 A：你的静态 55%QQQ (季再平衡)</td>
+              <td class="py-1.5 px-1 text-right">12.29%</td>
+              <td class="py-1.5 px-1 text-right">0.79</td>
+              <td class="py-1.5 px-1 text-right">0.78</td>
+              <td class="py-1.5 px-1 text-right">-34.9% / -25.3%</td>
+              <td class="py-1.5 pl-1 text-right">11%</td>
+            </tr>
+            <tr class="border-b border-[var(--border)]/60">
+              <td class="py-1.5 pr-2 font-sans">对照 B：经典静态 60/40 (月再平衡)</td>
+              <td class="py-1.5 px-1 text-right">8.00%</td>
+              <td class="py-1.5 px-1 text-right">0.61</td>
+              <td class="py-1.5 px-1 text-right">0.55</td>
+              <td class="py-1.5 px-1 text-right">-32.6% / -21.3%</td>
+              <td class="py-1.5 pl-1 text-right">13%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs leading-relaxed">
+        🔬 <b>严谨实证结论</b>：<b>100% 激进切换在样本外翻车（夏普仅 0.41，换手 151%）</b>；而<b>「70% 稳固核心 + 30% 月末经济周期倾斜」</b>把全期夏普拉升到全场最高 <b>0.80</b>、样本外最大回撤压到 <b>-21.9%</b>！<br>
+        • <b>Q1 温和扩张</b>：<code>50% QQQ + 15% SPY + 15% IEF + 10% GLD + 10% XLV</code><br>
+        • <b>Q2 低通胀恐慌</b>：<code>35% QQQ + 25% IEF + 15% GLD + 15% XLV + 10% XLP</code>（保留核心权益吃反弹）<br>
+        • <b>Q3 高通胀过热</b>：<code>25% QQQ + 10% IEF + 20% GLD + 15% XLV + 15% XLE + 15% DBC</code><br>
+        • <b>Q4 滞胀恐慌（当前 2026-11）</b>：<code>30% QQQ + 15% IEF + 20% GLD + 20% XLV + 10% XLE + 5% 现金(DTB3)</code>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const M = {"assets":["SPY","QQQ","IEF","TLT","GLD","DBC","XLV","XLE","XLP"],"regimes":["Q1_Goldilocks","Q2_Deflation_Stress","Q3_Overheating","Q4_Stagflation_Stress"],"counts":{"Q1_Goldilocks":{"tot":126,"is":83,"oos":43},"Q2_Deflation_Stress":{"tot":49,"is":31,"oos":18},"Q3_Overheating":{"tot":33,"is":18,"oos":15},"Q4_Stagflation_Stress":{"tot":53,"is":22,"oos":31}},"ann_ret":{"Q1_Goldilocks":{"SPY":10.3,"QQQ":14.0,"IEF":4.2,"TLT":7.1,"GLD":8.6,"DBC":0.9,"XLV":11.9,"XLE":6.6,"XLP":7.9,"CASH":1.2},"Q2_Deflation_Stress":{"SPY":29.0,"QQQ":42.2,"IEF":1.2,"TLT":-6.2,"GLD":17.9,"DBC":17.5,"XLV":15.3,"XLE":23.5,"XLP":21.0,"CASH":1.3},"Q3_Overheating":{"SPY":-6.7,"QQQ":-8.5,"IEF":0.0,"TLT":-0.8,"GLD":2.2,"DBC":11.0,"XLV":6.3,"XLE":8.6,"XLP":7.4,"CASH":2.4},"Q4_Stagflation_Stress":{"SPY":8.0,"QQQ":9.6,"IEF":5.2,"TLT":7.8,"GLD":15.2,"DBC":-4.9,"XLV":8.0,"XLE":11.5,"XLP":4.9,"CASH":3.0}},"ann_sharpe":{"Q1_Goldilocks":{"SPY":0.84,"QQQ":0.95,"IEF":0.53,"TLT":0.5,"GLD":0.46,"DBC":-0.02,"XLV":0.85,"XLE":0.29,"XLP":0.59,"CASH":0.0},"Q2_Deflation_Stress":{"SPY":1.42,"QQQ":1.99,"IEF":-0.01,"TLT":-0.57,"GLD":1.05,"DBC":0.77,"XLV":0.86,"XLE":0.61,"XLP":1.45,"CASH":0.0},"Q3_Overheating":{"SPY":-0.7,"QQQ":-0.49,"IEF":-0.4,"TLT":-0.27,"GLD":-0.01,"DBC":0.4,"XLV":0.27,"XLE":0.24,"XLP":0.48,"CASH":0.0},"Q4_Stagflation_Stress":{"SPY":0.28,"QQQ":0.3,"IEF":0.25,"TLT":0.26,"GLD":0.58,"DBC":-0.35,"XLV":0.34,"XLE":0.27,"XLP":0.14,"CASH":0.0}},"macro_corr":{"d_DGS10":{"SPY":0.08,"QQQ":0.07,"IEF":-0.99,"TLT":-0.94,"GLD":-0.3,"DBC":0.28,"XLV":-0.07,"XLE":0.25,"XLP":-0.13},"d_DTB3":{"SPY":0.17,"QQQ":0.17,"IEF":-0.29,"TLT":-0.23,"GLD":-0.11,"DBC":0.16,"XLV":0.09,"XLE":0.28,"XLP":0.07},"d_Spread":{"SPY":-0.04,"QQQ":-0.07,"IEF":-0.41,"TLT":-0.57,"GLD":-0.06,"DBC":0.14,"XLV":-0.08,"XLE":0.06,"XLP":-0.1},"d_VIX":{"SPY":-0.77,"QQQ":-0.66,"IEF":0.03,"TLT":0.05,"GLD":-0.09,"DBC":-0.36,"XLV":-0.64,"XLE":-0.54,"XLP":-0.59},"CPI_YoY":{"SPY":-0.18,"QQQ":-0.2,"IEF":-0.05,"TLT":-0.04,"GLD":-0.05,"DBC":-0.04,"XLV":-0.11,"XLE":-0.01,"XLP":-0.09}},"regime_corrs":{"Q1_Goldilocks":{"SPY":{"SPY":1.0,"QQQ":0.9,"IEF":-0.29,"TLT":-0.28,"GLD":0.01,"DBC":0.33,"XLV":0.74,"XLE":0.56,"XLP":0.58},"QQQ":{"SPY":0.9,"QQQ":1.0,"IEF":-0.24,"TLT":-0.23,"GLD":0.02,"DBC":0.29,"XLV":0.6,"XLE":0.37,"XLP":0.42},"IEF":{"SPY":-0.29,"QQQ":-0.24,"IEF":1.0,"TLT":0.93,"GLD":0.36,"DBC":-0.33,"XLV":-0.01,"XLE":-0.36,"XLP":0.14},"TLT":{"SPY":-0.28,"QQQ":-0.23,"IEF":0.93,"TLT":1.0,"GLD":0.32,"DBC":-0.37,"XLV":-0.04,"XLE":-0.37,"XLP":0.12},"GLD":{"SPY":0.01,"QQQ":0.02,"IEF":0.36,"TLT":0.32,"GLD":1.0,"DBC":0.27,"XLV":0.09,"XLE":0.09,"XLP":0.14},"DBC":{"SPY":0.33,"QQQ":0.29,"IEF":-0.33,"TLT":-0.37,"GLD":0.27,"DBC":1.0,"XLV":0.07,"XLE":0.7,"XLP":0.04},"XLV":{"SPY":0.74,"QQQ":0.6,"IEF":-0.01,"TLT":-0.04,"GLD":0.09,"DBC":0.07,"XLV":1.0,"XLE":0.34,"XLP":0.61},"XLE":{"SPY":0.56,"QQQ":0.37,"IEF":-0.36,"TLT":-0.37,"GLD":0.09,"DBC":0.7,"XLV":0.34,"XLE":1.0,"XLP":0.31},"XLP":{"SPY":0.58,"QQQ":0.42,"IEF":0.14,"TLT":0.12,"GLD":0.14,"DBC":0.04,"XLV":0.61,"XLE":0.31,"XLP":1.0}},"Q2_Deflation_Stress":{"SPY":{"SPY":1.0,"QQQ":0.92,"IEF":-0.2,"TLT":-0.15,"GLD":0.03,"DBC":0.62,"XLV":0.74,"XLE":0.74,"XLP":0.87},"QQQ":{"SPY":0.92,"QQQ":1.0,"IEF":-0.19,"TLT":-0.19,"GLD":0.05,"DBC":0.52,"XLV":0.64,"XLE":0.62,"XLP":0.73},"IEF":{"SPY":-0.2,"QQQ":-0.19,"IEF":1.0,"TLT":0.9,"GLD":0.24,"DBC":-0.28,"XLV":-0.06,"XLE":-0.32,"XLP":-0.05},"TLT":{"SPY":-0.15,"QQQ":-0.19,"IEF":0.9,"TLT":1.0,"GLD":0.19,"DBC":-0.25,"XLV":-0.01,"XLE":-0.26,"XLP":0.01},"GLD":{"SPY":0.03,"QQQ":0.05,"IEF":0.24,"TLT":0.19,"GLD":1.0,"DBC":0.16,"XLV":0.27,"XLE":0.03,"XLP":0.14},"DBC":{"SPY":0.62,"QQQ":0.52,"IEF":-0.28,"TLT":-0.25,"GLD":0.16,"DBC":1.0,"XLV":0.44,"XLE":0.67,"XLP":0.49},"XLV":{"SPY":0.74,"QQQ":0.64,"IEF":-0.06,"TLT":-0.01,"GLD":0.27,"DBC":0.44,"XLV":1.0,"XLE":0.61,"XLP":0.77},"XLE":{"SPY":0.74,"QQQ":0.62,"IEF":-0.32,"TLT":-0.26,"GLD":0.03,"DBC":0.67,"XLV":0.61,"XLE":1.0,"XLP":0.58},"XLP":{"SPY":0.87,"QQQ":0.73,"IEF":-0.05,"TLT":0.01,"GLD":0.14,"DBC":0.49,"XLV":0.77,"XLE":0.58,"XLP":1.0}},"Q3_Overheating":{"SPY":{"SPY":1.0,"QQQ":0.91,"IEF":0.2,"TLT":0.18,"GLD":0.06,"DBC":0.02,"XLV":0.61,"XLE":0.13,"XLP":0.31},"QQQ":{"SPY":0.91,"QQQ":1.0,"IEF":0.16,"TLT":0.18,"GLD":-0.01,"DBC":-0.03,"XLV":0.43,"XLE":0.0,"XLP":0.1},"IEF":{"SPY":0.2,"QQQ":0.16,"IEF":1.0,"TLT":0.96,"GLD":0.13,"DBC":-0.21,"XLV":0.4,"XLE":-0.09,"XLP":0.21},"TLT":{"SPY":0.18,"QQQ":0.18,"IEF":0.96,"TLT":1.0,"GLD":0.04,"DBC":-0.27,"XLV":0.35,"XLE":-0.13,"XLP":0.1},"GLD":{"SPY":0.06,"QQQ":-0.01,"IEF":0.13,"TLT":0.04,"GLD":1.0,"DBC":0.37,"XLV":-0.15,"XLE":0.14,"XLP":-0.15},"DBC":{"SPY":0.02,"QQQ":-0.03,"IEF":-0.21,"TLT":-0.27,"GLD":0.37,"DBC":1.0,"XLV":-0.08,"XLE":0.79,"XLP":-0.04},"XLV":{"SPY":0.61,"QQQ":0.43,"IEF":0.4,"TLT":0.35,"GLD":-0.15,"DBC":-0.08,"XLV":1.0,"XLE":0.06,"XLP":0.62},"XLE":{"SPY":0.13,"QQQ":0.0,"IEF":-0.09,"TLT":-0.13,"GLD":0.14,"DBC":0.79,"XLV":0.06,"XLE":1.0,"XLP":0.14},"XLP":{"SPY":0.31,"QQQ":0.1,"IEF":0.21,"TLT":0.1,"GLD":-0.15,"DBC":-0.04,"XLV":0.62,"XLE":0.14,"XLP":1.0}},"Q4_Stagflation_Stress":{"SPY":{"SPY":1.0,"QQQ":0.92,"IEF":0.13,"TLT":0.09,"GLD":0.22,"DBC":0.57,"XLV":0.79,"XLE":0.66,"XLP":0.75},"QQQ":{"SPY":0.92,"QQQ":1.0,"IEF":0.11,"TLT":0.11,"GLD":0.11,"DBC":0.4,"XLV":0.62,"XLE":0.49,"XLP":0.57},"IEF":{"SPY":0.13,"QQQ":0.11,"IEF":1.0,"TLT":0.91,"GLD":0.36,"DBC":-0.19,"XLV":0.14,"XLE":-0.15,"XLP":0.25},"TLT":{"SPY":0.09,"QQQ":0.11,"IEF":0.91,"TLT":1.0,"GLD":0.23,"DBC":-0.3,"XLV":0.11,"XLE":-0.24,"XLP":0.2},"GLD":{"SPY":0.22,"QQQ":0.11,"IEF":0.36,"TLT":0.23,"GLD":1.0,"DBC":0.46,"XLV":0.19,"XLE":0.23,"XLP":0.25},"DBC":{"SPY":0.57,"QQQ":0.4,"IEF":-0.19,"TLT":-0.3,"GLD":0.46,"DBC":1.0,"XLV":0.47,"XLE":0.76,"XLP":0.47},"XLV":{"SPY":0.79,"QQQ":0.62,"IEF":0.14,"TLT":0.11,"GLD":0.19,"DBC":0.47,"XLV":1.0,"XLE":0.51,"XLP":0.78},"XLE":{"SPY":0.66,"QQQ":0.49,"IEF":-0.15,"TLT":-0.24,"GLD":0.23,"DBC":0.76,"XLV":0.51,"XLE":1.0,"XLP":0.5},"XLP":{"SPY":0.75,"QQQ":0.57,"IEF":0.25,"TLT":0.2,"GLD":0.25,"DBC":0.47,"XLV":0.78,"XLE":0.5,"XLP":1.0}}}};
+
+    let curMetric = 'ann_ret';
+    let curCorrReg = 'Q4_Stagflation_Stress';
+
+    function heatBg(val, maxAbs, isCorr) {
+      const ratio = Math.max(-1, Math.min(1, val / maxAbs));
+      const a = (Math.abs(ratio) * 0.42).toFixed(2);
+      if (isCorr) {
+        return ratio >= 0 ? `rgba(220, 38, 38, ${a})` : `rgba(37, 99, 235, ${a})`;
+      }
+      return ratio >= 0 ? `rgba(22, 163, 74, ${a})` : `rgba(220, 38, 38, ${a})`;
+    }
+
+    function showTab(idx) {
+      document.querySelectorAll('.panel').forEach((el, i) => el.classList.toggle('hidden', i !== idx));
+      document.querySelectorAll('.tbtn').forEach((b, i) => {
+        b.style.background = i === idx ? 'var(--primary)' : 'var(--card)';
+        b.style.color = i === idx ? 'var(--primary-foreground)' : 'var(--foreground)';
+      });
+    }
+
+    function setMetric(m) {
+      curMetric = m;
+      document.getElementById('mRet').style.borderColor = m === 'ann_ret' ? 'var(--primary)' : 'var(--border)';
+      document.getElementById('mSh').style.borderColor = m === 'ann_sharpe' ? 'var(--primary)' : 'var(--border)';
+      const labels = {
+        Q1_Goldilocks: 'Q1 温和扩张<br><span class="font-normal text-[var(--muted-foreground)]">CPI&lt;3% 平稳</span>',
+        Q2_Deflation_Stress: 'Q2 低通胀恐慌<br><span class="font-normal text-[var(--muted-foreground)]">CPI&lt;3% 恐慌/倒挂</span>',
+        Q3_Overheating: 'Q3 高通胀过热<br><span class="font-normal text-[var(--muted-foreground)]">CPI≥3% 平稳</span>',
+        Q4_Stagflation_Stress: 'Q4 滞胀恐慌★<br><span class="font-normal text-[var(--muted-foreground)]">当前 2026-11</span>'
+      };
+      const syms = [...M.assets, 'CASH'];
+      const maxAbs = m === 'ann_ret' ? 28 : 1.5;
+      let h = `<table class="w-full border-collapse font-mono tabular-nums text-xs"><thead><tr class="border-b border-[var(--border)]"><th class="py-1 text-left font-sans">标的</th>`;
+      M.regimes.forEach(r => { h += `<th class="py-1 px-1.5 text-center font-sans">${labels[r]}</th>`; });
+      h += `</tr></thead><tbody>`;
+      syms.forEach(s => {
+        h += `<tr class="border-b border-[var(--border)]/40"><td class="py-1 pr-2 font-bold">${s}</td>`;
+        M.regimes.forEach(r => {
+          const v = M[m][r][s];
+          const txt = m === 'ann_ret' ? `${v >= 0 ? '+' : ''}${v.toFixed(1)}%` : v.toFixed(2);
+          h += `<td class="py-1 px-1.5 text-center" style="background:${heatBg(v, maxAbs, false)}">${txt}</td>`;
+        });
+        h += `</tr>`;
+      });
+      h += `</tbody></table>`;
+      document.getElementById('tblRegimePerf').innerHTML = h;
+    }
+
+    function renderMacroCorr() {
+      const cols = [['d_DGS10', 'Δ10年利率'], ['d_DTB3', 'Δ3月短息'], ['d_Spread', 'Δ10Y-2Y利差'], ['d_VIX', 'Δ恐慌VIX'], ['CPI_YoY', '通胀CPI(滞后)']];
+      let h = `<table class="w-full border-collapse font-mono tabular-nums text-xs"><thead><tr class="border-b border-[var(--border)]"><th class="py-1 text-left font-sans">标的</th>`;
+      cols.forEach(([, lbl]) => { h += `<th class="py-1 px-1.5 text-center font-sans">${lbl}</th>`; });
+      h += `</tr></thead><tbody>`;
+      M.assets.forEach(s => {
+        h += `<tr class="border-b border-[var(--border)]/40"><td class="py-1 pr-2 font-bold">${s}</td>`;
+        cols.forEach(([ck]) => {
+          const v = M.macro_corr[ck][s];
+          h += `<td class="py-1 px-1.5 text-center" style="background:${heatBg(v, 1.0, true)}">${v >= 0 ? '+' : ''}${v.toFixed(2)}</td>`;
+        });
+        h += `</tr>`;
+      });
+      h += `</tbody></table>`;
+      document.getElementById('tblMacroCorr').innerHTML = h;
+    }
+
+    function setCorrReg(reg) {
+      curCorrReg = reg;
+      document.querySelectorAll('.crbtn').forEach(b => {
+        const on = b.id === 'cr-' + reg;
+        b.style.borderColor = on ? 'var(--primary)' : 'var(--border)';
+        b.style.fontWeight = on ? '700' : '400';
+      });
+      const mat = M.regime_corrs[reg];
+      let h = `<table class="w-full border-collapse font-mono tabular-nums text-xs"><thead><tr class="border-b border-[var(--border)]"><th class="py-1 text-left"></th>`;
+      M.assets.forEach(s => { h += `<th class="py-1 px-1 text-center">${s}</th>`; });
+      h += `</tr></thead><tbody>`;
+      M.assets.forEach(rSym => {
+        h += `<tr class="border-b border-[var(--border)]/40"><td class="py-1 pr-1.5 font-bold">${rSym}</td>`;
+        M.assets.forEach(cSym => {
+          const v = mat[rSym][cSym];
+          const bg = rSym === cSym ? 'var(--secondary)' : heatBg(v, 1.0, true);
+          h += `<td class="py-1 px-1 text-center" style="background:${bg}">${v.toFixed(2)}</td>`;
+        });
+        h += `</tr>`;
+      });
+      h += `</tbody></table>`;
+      document.getElementById('tblAssetCorr').innerHTML = h;
+
+      const notes = {
+        Q1_Goldilocks: '✅ <b>Q1 温和扩张期</b>：<code>SPY/QQQ</code> 与国债 <code>IEF/TLT</code> 保持经典负相关（<b>-0.29 / -0.24</b>），黄金 <code>GLD</code> 与股市零相关（<b>+0.01</b>）——传统股债金分散极其丝滑。',
+        Q2_Deflation_Stress: '✅ <b>Q2 低通胀恐慌期</b>：股市大波动时，国债 <code>IEF</code>（<b>-0.20</b>）与黄金 <code>GLD</code>（<b>+0.03</b>）依然是可靠减震器，而大宗商品 <code>DBC</code> 跟股市相关性飙升到 <b>+0.62</b> 失去避险作用。',
+        Q3_Overheating: '⚠️ <b>Q3 高通胀过热期</b>：看 <code>SPY/IEF</code> 相关性——从负相关<b>反水成 +0.20 正相关（股债同跌！）</b>；此时真正与 <code>QQQ</code> 零相关的是 <code>GLD (-0.01)</code>、<code>XLE (0.00)</code>、<code>DBC (-0.03)</code>！',
+        Q4_Stagflation_Stress: '🚨 <b>Q4 滞胀高息恐慌期（当前 2026-11！）</b>：<code>SPY/IEF</code> 依然是正相关（<b>+0.13</b>），但 <code>GLD</code>（与 QQQ 仅 <b>+0.11</b>）和 <code>IEF/TLT</code> 对 <code>XLE/DBC</code> 保持负相关（<b>-0.19 ~ -0.30</b>），把 <code>GLD + XLV + XLE + IEF</code> 拼在一起能形成最强的交叉减震！'
+      };
+      document.getElementById('corrNote').innerHTML = notes[reg];
+    }
+
+    showTab(0);
+    setMetric('ann_ret');
+    renderMacroCorr();
+    setCorrReg('Q4_Stagflation_Stress');
+  </script>
+</body>
+</html>

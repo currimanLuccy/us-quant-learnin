@@ -1,0 +1,86 @@
+metadata:
+  initial_capital_usd: 100000
+  benchmark: SPY
+  risk_free_series: DTB3
+  cost_bps_one_way: 5.0
+  in_sample_range:
+  - '2005-01-01'
+  - '2017-12-31'
+  out_of_sample_start: '2018-01-01'
+portfolios:
+  benchmark_60_40:
+    display_name: 经典 60/40 股债基准
+    type: static
+    rebalance: annual
+    description: 60% 标普500 (SPY) 作增长引擎 + 40% 中期国债 (IEF) 作减震器，每年末再平衡。
+    weights:
+      SPY: 0.6
+      IEF: 0.4
+  all_weather_rp:
+    display_name: 跨资产风险平价 (逆波动率)
+    type: inverse_vol
+    rebalance: monthly
+    lookback_days: 126
+    description: 横跨美股(SPY)、长债(TLT)、中债(IEF)、黄金(GLD)、商品(DBC)，按过去半年波动率倒数动态配权，不让单一高波动资产绑架组合。
+    universe:
+    - SPY
+    - TLT
+    - IEF
+    - GLD
+    - DBC
+  sector_momentum:
+    display_name: 行业动量轮动 (Top 3)
+    type: momentum_top_k
+    rebalance: monthly
+    top_k: 3
+    lookback_days: 252
+    skip_recent_days: 21
+    description: 从美股经典 SPDR 行业 ETF 中每月末挑出 12-1 动量最强的 3 个行业等权持有（次日成交，扣单边 5bp 成本）。
+    universe:
+    - XLK
+    - XLV
+    - XLF
+    - XLY
+    - XLP
+    - XLE
+    - XLI
+    - XLB
+    - XLU
+  biotech_healthcare:
+    display_name: 生物医药分层主题组合
+    type: static
+    rebalance: quarterly
+    description: 50% 大盘综合医疗 (XLV 现金牛底仓) + 30% 大型生科 (IBB) + 20% 等权中小研发药企 (XBI 高弹性卫星仓)。
+    weights:
+      XLV: 0.5
+      IBB: 0.3
+      XBI: 0.2
+  my_first_allocation:
+    display_name: 我的第一份主动配置 (55%QQQ/15%IEF/20%GLD/10%XLV)
+    type: static
+    rebalance: quarterly
+    description: 第3课迭代版：55% QQQ (科技成长进攻) + 10% XLV (成熟医药防御) + 15% IEF (防衰退国债气囊) +
+      20% GLD (抗通胀黄金)，每季末再平衡。
+    weights:
+      QQQ: 0.55
+      IEF: 0.15
+      GLD: 0.2
+      XLV: 0.1
+  macro_logit_soft:
+    display_name: 宏观周期软概率倾斜 (Logit Soft 月末再平衡)
+    type: macro_logit_soft
+    rebalance: monthly
+    description: 70%稳固核心 + 30%月末宏观周期软概率倾斜（FRED滞后1月CPI + VIX + 10Y-2Y，前向多项Logit平滑配权）。
+    current_target_weights:
+      QQQ: 0.2953
+      GLD: 0.196
+      XLV: 0.1857
+      IEF: 0.1443
+      XLE: 0.104
+      CASH: 0.0437
+      DBC: 0.031
+    predicted_next_month_probs:
+      Q1_Goldilocks: 0.0167
+      Q2_Deflation_Stress: 0.0464
+      Q3_Overheating: 0.2064
+      Q4_Stagflation_Stress: 0.7305

@@ -1,0 +1,355 @@
+{
+  "files": {
+    ".drive_manifest.json": {
+      "id": "1a9yLw3D2pAfucpYakFtt5mGGResuEZEq",
+      "mimeType": "application/json",
+      "modifiedTime": "2026-11-29T13:26:07.783Z"
+    },
+    ".env.example": {
+      "id": "1UmeayueWm3wVZy1nulnNHZgo2givhqop",
+      "mimeType": "text/plain",
+      "modifiedTime": "2026-11-29T13:24:48.148Z"
+    },
+    ".github/workflows/quant_monitor.yml": {
+      "id": "1yQzf4Ulp1Hf3MWnLP7t5hjNsVPjfi37c",
+      "mimeType": ""
+    },
+    ".gitignore": {
+      "id": "1fP9XbvlsqsbseTTAPZ_9xDNX8t-4ZdNS",
+      "mimeType": "text/plain",
+      "modifiedTime": "2026-11-29T13:24:49.562Z"
+    },
+    "README.md": {
+      "id": "1hCpQloWq1e8kPGncrKdCjaa2efUW_UEu",
+      "mimeType": "text/markdown",
+      "modifiedTime": "2026-11-29T13:24:50.932Z"
+    },
+    "dashboard/app.py": {
+      "id": "1naOYu8PgSNPHZZtR5JHtS2Ww5KVo5e8J",
+      "mimeType": ""
+    },
+    "data/cache/DBC.parquet": {
+      "id": "1TI_Jue054nZDsH-0zKfwaRq-YQM6z0Kb",
+      "mimeType": ""
+    },
+    "data/cache/FRED_CPIAUCSL.parquet": {
+      "id": "1IL7z0cATsMhCbNMf-u6DY0AysczXbS-E",
+      "mimeType": ""
+    },
+    "data/cache/FRED_DGS10.parquet": {
+      "id": "1UnW9eTh4OqJ9e-6jx6IoO6P3EeiAxY4D",
+      "mimeType": ""
+    },
+    "data/cache/FRED_DGS2.parquet": {
+      "id": "1772dSINA6Nfb0NEMq-Yhc7i0IBpiBbTS",
+      "mimeType": ""
+    },
+    "data/cache/FRED_DTB3.parquet": {
+      "id": "1dZsbx8eWZkA2Ys4RXIHZv4dnib_E1ngK",
+      "mimeType": ""
+    },
+    "data/cache/FRED_VIXCLS.parquet": {
+      "id": "1keLNFM7QOkkuLPoyDpDx5Np4yqqkEvfl",
+      "mimeType": ""
+    },
+    "data/cache/GLD.parquet": {
+      "id": "1nbvtSi6ikdGMN8Q9_kXkBepjrteq28zw",
+      "mimeType": ""
+    },
+    "data/cache/IBB.parquet": {
+      "id": "1frplUfHtsof35wBkk-lSEotK8AlRe2Kk",
+      "mimeType": "application/octet-stream",
+      "modifiedTime": "2026-11-29T13:25:05.543Z"
+    },
+    "data/cache/IEF.parquet": {
+      "id": "1Y4vTpXCP_-NERBy0GIh5LoktALlMwBrw",
+      "mimeType": ""
+    },
+    "data/cache/IWM.parquet": {
+      "id": "1KiWtippahptE2NXizCxDEMGR3Uq__495",
+      "mimeType": "application/octet-stream",
+      "modifiedTime": "2026-11-29T13:25:08.234Z"
+    },
+    "data/cache/KEN_FRENCH_FF5_MOM_DAILY.parquet": {
+      "id": "129klvXeV_wH-uQp84a_ovQiY2JIA9st_",
+      "mimeType": "application/octet-stream",
+      "modifiedTime": "2026-11-29T13:25:09.411Z"
+    },
+    "data/cache/KEN_FRENCH_FF5_MOM_MONTHLY.parquet": {
+      "id": "1GJwmoKrGe7rYFWAQ1KdvLT48HTprXZLV",
+      "mimeType": "application/octet-stream",
+      "modifiedTime": "2026-11-29T13:25:10.774Z"
+    },
+    "data/cache/MTUM.parquet": {
+      "id": "1ux57GowJv79MsddGQbzM-7oOCYkoY3Od",
+      "mimeType": "application/octet-stream",
+      "modifiedTime": "2026-11-29T13:25:12.139Z"
+    },
+    "data/cache/QQQ.parquet": {
+      "id": "1J6K1eSCsRIE2VLg23JHGBA-CE9i-BPai",
+      "mimeType": ""
+    },
+    "data/cache/QUAL.parquet": {
+      "id": "1Mgq8WFPJqyBd_iZAIUGyoIXJvli_HR3R",
+      "mimeType": "application/octet-stream",
+      "modifiedTime": "2026-11-29T13:25:14.810Z"
+    },
+    "data/cache/SHY.parquet": {
+      "id": "1Sw6lzV4gncodrifNCY5Q26Qhq672C2Lb",
+      "mimeType": "application/octet-stream",
+      "modifiedTime": "2026-11-29T13:25:16.159Z"
+    },
+    "data/cache/SPY.parquet": {
+      "id": "1Ete62vEgq4UcOzo-eaREx-9eiOnQlG29",
+      "mimeType": ""
+    },
+    "data/cache/TLT.parquet": {
+      "id": "1PyPRpt5zxVuRU6kXqrGfHegk4dnF9Yit",
+      "mimeType": "application/octet-stream",
+      "modifiedTime": "2026-11-29T13:25:18.691Z"
+    },
+    "data/cache/USMV.parquet": {
+      "id": "1W12TcY1dimse8v7uZjbG2pbXYen8IsXi",
+      "mimeType": "application/octet-stream",
+      "modifiedTime": "2026-11-29T13:25:19.953Z"
+    },
+    "data/cache/VLUE.parquet": {
+      "id": "1PESgVxzQnohzhhNL8woo_suvYDxJy7DI",
+      "mimeType": "application/octet-stream",
+      "modifiedTime": "2026-11-29T13:25:21.272Z"
+    },
+    "data/cache/XBI.parquet": {
+      "id": "1doINBTanX7CzGZqqlk1Jzh3x2hZvuOvT",
+      "mimeType": "application/octet-stream",
+      "modifiedTime": "2026-11-29T13:25:22.501Z"
+    },
+    "data/cache/XLB.parquet": {
+      "id": "1CvGNZtH1q4kGNOlFnNqL0zf43SOydiaR",
+      "mimeType": "application/octet-stream",
+      "modifiedTime": "2026-11-29T13:25:24.089Z"
+    },
+    "data/cache/XLC.parquet": {
+      "id": "1HNh3nLqCoIvBcMk0SyEbC1TwH1VO8R4b",
+      "mimeType": "application/octet-stream",
+      "modifiedTime": "2026-11-29T13:25:25.392Z"
+    },
+    "data/cache/XLE.parquet": {
+      "id": "1mpVWWygsj7okspcQ9Lk4FD5h0f-Z-rKt",
+      "mimeType": ""
+    },
+    "data/cache/XLF.parquet": {
+      "id": "1Sqx2PS6E1fx1_VWnJlrI3bDRvoFwFcnI",
+      "mimeType": "application/octet-stream",
+      "modifiedTime": "2026-11-29T13:25:27.962Z"
+    },
+    "data/cache/XLI.parquet": {
+      "id": "1jPuM8mVl9n0fD6aDe6pD5j7cg_1hUstq",
+      "mimeType": "application/octet-stream",
+      "modifiedTime": "2026-11-29T13:25:29.331Z"
+    },
+    "data/cache/XLK.parquet": {
+      "id": "1TLQiJDe7zxmf6vE8HdBtZlNpyKMe_nLo",
+      "mimeType": "application/octet-stream",
+      "modifiedTime": "2026-11-29T13:25:30.647Z"
+    },
+    "data/cache/XLP.parquet": {
+      "id": "1qpdfBG057hioxVry4GGtgz-lq1P8HhCE",
+      "mimeType": "application/octet-stream",
+      "modifiedTime": "2026-11-29T13:25:31.989Z"
+    },
+    "data/cache/XLRE.parquet": {
+      "id": "14B9SKbHd9h-WNN0UH1pt0GzAoGGACUyV",
+      "mimeType": "application/octet-stream",
+      "modifiedTime": "2026-11-29T13:25:33.289Z"
+    },
+    "data/cache/XLU.parquet": {
+      "id": "1ly9LQFdjJOliZzWRCtdxPs8p94lsvPWW",
+      "mimeType": "application/octet-stream",
+      "modifiedTime": "2026-11-29T13:25:34.726Z"
+    },
+    "data/cache/XLV.parquet": {
+      "id": "1SGS6_FnRmcSpo4wLK0bEDYNziDiYB_Fj",
+      "mimeType": ""
+    },
+    "data/cache/XLY.parquet": {
+      "id": "1nkc9MEbiquf7Z5nzq-TwwoBLKtWqgkdN",
+      "mimeType": ""
+    },
+    "drive_manifest.json": {
+      "id": "1a9yLw3D2pAfucpYakFtt5mGGResuEZEq",
+      "mimeType": ""
+    },
+    "exercises/ex01_first_checkup.py": {
+      "id": "1pxidYFShmfPPSTAahphXBQh5Vhl9roak",
+      "mimeType": "text/x-python",
+      "modifiedTime": "2026-11-29T13:25:40.066Z"
+    },
+    "exercises/ex04_factor_dissection.py": {
+      "id": "1MUGH3rnNGzEgqDyvy9tSnENrnnRLiJzv",
+      "mimeType": "text/x-python",
+      "modifiedTime": "2026-11-29T14:03:42.317Z"
+    },
+    "exercises/ex05_macro_traps.py": {
+      "id": "1N4htKE49mBXMI44uppgKRZnZs4vdimxj",
+      "mimeType": "text/x-python",
+      "modifiedTime": "2026-11-29T15:02:43.770Z"
+    },
+    "exercises/ex06_biotech_event_study.py": {
+      "id": "1sUhLqbvC-jNEWGVXoPhJokbcj3Snt0Sy",
+      "mimeType": ""
+    },
+    "figures/01_basics_core.pdf": {
+      "id": "1ztn178nmdq_PgKxRQO08yglE3Me39RhG",
+      "mimeType": "application/pdf",
+      "modifiedTime": "2026-11-29T13:25:42.143Z"
+    },
+    "figures/01_basics_core.png": {
+      "id": "1pGttvyHJoLImZAeKV_ghGay_lDmmMBnL",
+      "mimeType": "image/png",
+      "modifiedTime": "2026-11-29T13:25:43.490Z"
+    },
+    "figures/07_macro_regimes_correlations.pdf": {
+      "id": "1Qsc8luYLKiGN09an6oTQ5GknerTZNAhi",
+      "mimeType": ""
+    },
+    "figures/07_macro_regimes_correlations.png": {
+      "id": "1oAhphVd-js_WgIS3RnC66QK3CUN_7i7l",
+      "mimeType": "image/png",
+      "modifiedTime": "2026-12-01T07:43:44.984Z"
+    },
+    "learning_app/Bond_Rate_Seesaw.html": {
+      "id": "1ovfMU9RyofbHHRasrjELsFWbsQ4WF0cq",
+      "mimeType": "text/html",
+      "modifiedTime": "2026-11-29T13:25:45.919Z"
+    },
+    "learning_app/Lesson2_Code_Playground.html": {
+      "id": "1trgruyNmZhRG3SWzEvfMFarheSu6KnXs",
+      "mimeType": "text/html",
+      "modifiedTime": "2026-11-29T13:25:47.227Z"
+    },
+    "learning_app/Lesson3_Alpha_Beta_Mirror.html": {
+      "id": "1khIWbR3rqr4sKDwS-0ETwFDwvEZR-pQ_",
+      "mimeType": "text/html",
+      "modifiedTime": "2026-11-29T13:55:06.920Z"
+    },
+    "learning_app/Lesson4_Factor_Dissector.html": {
+      "id": "10ApRlgk6cSzuBJ9eHc6YYkEY-QctBIEk",
+      "mimeType": "text/html",
+      "modifiedTime": "2026-11-29T14:03:40.909Z"
+    },
+    "learning_app/Lesson5_Macro_Traps.html": {
+      "id": "1hY9YFOiCrdTzE20vmzEGqSugCMrYDKI3",
+      "mimeType": "text/html",
+      "modifiedTime": "2026-11-29T15:02:42.289Z"
+    },
+    "learning_app/Lesson6_Biotech_Event_Lab.html": {
+      "id": "1Isx1R-ClEilnHf2G_DC_qeLBauEjh-5q",
+      "mimeType": "text/html",
+      "modifiedTime": "2026-11-30T12:52:44.028Z"
+    },
+    "learning_app/Macro_Regime_Clock_Charts.html": {
+      "id": "1RAaL7VQA3dlVnugqiKCe2kfWpU0Xlc3w",
+      "mimeType": ""
+    },
+    "learning_app/Sharpe_Drawdown_Intuition.html": {
+      "id": "1ybWG2wMmkkGZbUu7ZuBQ_f5fmcuIITQ_",
+      "mimeType": "text/html",
+      "modifiedTime": "2026-11-29T13:25:48.516Z"
+    },
+    "learning_app/US_Quant_Learning_App.html": {
+      "id": "1s4nrA7yzgTwb14YkjJfUiI0YfW_UPYio",
+      "mimeType": "text/html",
+      "modifiedTime": "2026-11-29T13:25:49.788Z"
+    },
+    "notebooks/01_basics.ipynb": {
+      "id": "1dx4I9CM5aVj0wFAbM6yOQjnkOV-6whRu",
+      "mimeType": "application/vnd.google.colaboratory"
+    },
+    "paper_ledger.yaml": {
+      "id": "1uCBiemKE2svtr_Jag6JHEvQINLrxcrKo",
+      "mimeType": ""
+    },
+    "portfolios.yaml": {
+      "id": "1KJMroBv3lAyZFNaicOXtDdo3HwWzUuhM",
+      "mimeType": ""
+    },
+    "requirements.txt": {
+      "id": "15TwULUe4taLCKmICh3m9HgbmBq7VP-AK",
+      "mimeType": "text/plain",
+      "modifiedTime": "2026-11-29T13:25:54.494Z"
+    },
+    "reviews/2026-11-27_initial_journal.md": {
+      "id": "1lP-uQWorah08m2h9gK9GbeO1bErIGyXH",
+      "mimeType": "text/markdown",
+      "modifiedTime": "2026-11-29T13:25:56.682Z"
+    },
+    "reviews/2026-11-30_weekly_review.md": {
+      "id": "1TJ1RPp3pmMb93SUT_Mlefe7WhJN8Elo8",
+      "mimeType": ""
+    },
+    "reviews/decision_journal.md": {
+      "id": "1q3r-FfkJkHktNaeMTGlrxRa-4my-z3nF",
+      "mimeType": "text/markdown",
+      "modifiedTime": "2026-11-29T13:52:00.192Z"
+    },
+    "src/__init__.py": {
+      "id": "1DChDsewkir8-Yxlj-meAaLKahbeDU45D",
+      "mimeType": "text/x-python",
+      "modifiedTime": "2026-11-29T13:25:59.732Z"
+    },
+    "src/backtest.py": {
+      "id": "11h43ISH8q9rAHt45ZZCy_6Gbor7WOpxb",
+      "mimeType": "text/x-python",
+      "modifiedTime": "2026-11-29T13:26:01.053Z"
+    },
+    "src/data.py": {
+      "id": "1---QzQuF-K-ZMulCKXoapW3zWD81PzUs",
+      "mimeType": "text/x-python",
+      "modifiedTime": "2026-11-29T13:26:02.472Z"
+    },
+    "src/drive_store.py": {
+      "id": "1vchMEPBNj0pT-r-5VTwxc-uKkhAkFHfb",
+      "mimeType": "text/x-python",
+      "modifiedTime": "2026-11-29T13:26:03.844Z"
+    },
+    "src/factors.py": {
+      "id": "17NbH3jDM4CttHesfNvro0u_1Zq3nlylj",
+      "mimeType": "text/x-python",
+      "modifiedTime": "2026-11-29T13:26:05.223Z"
+    },
+    "src/metrics.py": {
+      "id": "1VkTZb6EiXJvc4fSHKwwleqSwFXnifP56",
+      "mimeType": "text/x-python",
+      "modifiedTime": "2026-11-29T13:26:06.544Z"
+    },
+    "src/monitor_and_notify.py": {
+      "id": "1rq_7gb-162yTmYbg83t-enXSyzgRg3zO",
+      "mimeType": ""
+    },
+    "src/regime_model.py": {
+      "id": "1WUPD2ei-krbtw-6lTejnHemJfCbz2XlJ",
+      "mimeType": "text/x-python",
+      "modifiedTime": "2026-12-01T07:56:19.474Z"
+    },
+    "src/weekly_review.py": {
+      "id": "1Orw5VYls-67W8OUkeM0SpLIWvBOWGRa7",
+      "mimeType": "text/x-python",
+      "modifiedTime": "2026-12-01T07:11:36.383Z"
+    }
+  },
+  "folders": {
+    "": "1U8g7g5bMp_wpNWjXQ6w8M-0SOEQu3UKx",
+    ".github": "1eplmH9ESGmwQkvKUEUfBbT98EG3locR7",
+    ".github/workflows": "1S_aJvm4ATbnG1FHq28AcTbr0D56WQU_W",
+    "dashboard": "1vpolkKrX-ltiGWGSQcjYG48g6giZ351e",
+    "data": "1BSIUtFX8PttBWkRK3wr-y8S8QXj48M82",
+    "data/cache": "1da7ZoO0rRBRlFLoBQ7LoeIgibx71JJlA",
+    "exercises": "102DKqdPtn6QouFTKwG_ihvTC9rXzEa-J",
+    "figures": "1gVtHv72T03D3rKVVowtSunOkT_3NP3yV",
+    "learning_app": "11oeOFLg7z1Bny8zPwF3VURpKgVKQd7SR",
+    "notebooks": "1_sRZslP9GUyYv12mVapofpiy5Nv5mT6H",
+    "reviews": "1nORIG98lv4v99QsXPjgw1nPoNhIM2ZL_",
+    "src": "1Ejml7HoLD-uGNaIblwp6LRW3AYLNawhC"
+  },
+  "root_id": "1U8g7g5bMp_wpNWjXQ6w8M-0SOEQu3UKx"
+}

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-[var(--card-border)]">
+      <div class="space-y-0.5">
+        <div class="text-sm font-semibold text-[var(--foreground)]">拖动试试：当美联储改变市场利率，手里的旧国债会发生什么？</div>
+        <div class="text-xs text-[var(--muted-foreground)]">假设你买入时票面利息为 2.0%，拖动右侧滑块改变当前市场新利率：</div>
+      </div>
+      <div class="flex items-center gap-3">
+        <input id="rateSlider" type="range" min="0" max="7" step="0.25" value="5.0" class="w-36 accent-[var(--primary)] cursor-pointer" />
+        <span id="rateBadge" class="font-mono tabular-nums text-xs font-semibold px-2.5 py-1 rounded bg-[var(--card)] border border-[var(--border)]">新利率 5.00% (+3.00%)</span>
+      </div>
+    </div>
+
+    <div id="barsContainer" class="space-y-2"></div>
+
+    <div id="insightLine" class="pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
+  </div>
+
+  <script>
+    const instruments = [
+      { id: 'dtb3', name: 'DTB3 · 3个月国库券', role: '真·无风险现金 (剩0.25年到期)', mat: 0.25 },
+      { id: 'shy',  name: 'SHY · 1–3年短债 ETF', role: '准现金但有约1.9年久期 (2022实盘跌5.7%)', mat: 1.9 },
+      { id: 'ief',  name: 'IEF · 7–10年中债 ETF', role: '经典 60/40 减震器 (约7.5年久期)', mat: 8.2 },
+      { id: 'tlt',  name: 'TLT · 20+年长债 ETF', role: '高弹性利率押注 (约16.5年久期)', mat: 22.0 }
+    ];
+
+    function bondPrice(coupon, ytm, T) {
+      if (Math.abs(ytm) < 1e-6) return 100 * (1 + coupon * T);
+      const pvCoupons = (coupon / ytm) * (1 - Math.pow(1 + ytm, -T));
+      const pvPar = Math.pow(1 + ytm, -T);
+      return 100 * (pvCoupons + pvPar);
+    }
+
+    function render() {
+      const rNew = parseFloat(document.getElementById('rateSlider').value);
+      const rInit = 2.0;
+      const diff = rNew - rInit;
+      const sign = diff >= 0 ? '+' : '';
+      document.getElementById('rateBadge').textContent = `新利率 ${rNew.toFixed(2)}% (${sign}${diff.toFixed(2)}%)`;
+
+      const container = document.getElementById('barsContainer');
+      container.innerHTML = '';
+
+      instruments.forEach(inst => {
+        const p = bondPrice(rInit / 100, rNew / 100, inst.mat);
+        const chg = p - 100;
+        const absPct = Math.min(Math.abs(chg) / 48 * 50, 50);
+        const isPos = chg >= 0.02;
+        const isNeg = chg <= -0.02;
+        const barColor = isPos ? 'var(--success)' : (isNeg ? 'var(--error)' : 'var(--muted-foreground)');
+        const leftPct = chg >= 0 ? 50 : (50 - absPct);
+
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-12 items-center gap-2 text-xs';
+        row.innerHTML = `
+          <div class="col-span-5 sm:col-span-4 truncate">
+            <div class="font-medium text-[var(--foreground)] truncate">${inst.name}</div>
+            <div class="text-xs text-[var(--muted-foreground)] truncate">${inst.role}</div>
+          </div>
+          <div class="col-span-4 sm:col-span-5 relative h-5 rounded bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+            <div class="absolute top-0 bottom-0 left-1/2 w-px bg-[var(--border)]"></div>
+            <div style="left:${leftPct}%; width:${Math.max(absPct, 0.8)}%; background:${barColor}; opacity:0.85;" class="absolute top-1 bottom-1 rounded-sm transition-all duration-150"></div>
+          </div>
+          <div class="col-span-3 text-right font-mono tabular-nums">
+            <span style="color:${barColor}" class="font-semibold">${chg >= 0 ? '+' : ''}${chg.toFixed(1)}%</span>
+            <span class="text-[var(--muted-foreground)] ml-1">($${p.toFixed(1)})</span>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      const insight = document.getElementById('insightLine');
+      if (diff > 0.5) {
+        insight.innerHTML = `💡 <b>加息期直觉</b>：新发借条利息升到 ${rNew.toFixed(2)}%，没人愿意原价接盘你手里只给 2% 的旧长债，<b>剩余年限越长打折越狠（TLT 大跌）</b>；而 3 个月就到期的 <code>DTB3</code> 几乎不跌且马上能换买高息新券——这就是为什么无风险利率必须用 <code>DTB3</code> 而不是 <code>SHY</code>。`;
+      } else if (diff < -0.5) {
+        insight.innerHTML = `💡 <b>降息/衰退期直觉</b>：当经济衰退、美联储降息到 ${rNew.toFixed(2)}% 时，你手里锁定每年 2% 利息的旧中长债（<code>IEF</code>/<code>TLT</code>）成了抢手货而<b>大幅涨价</b>，刚好对冲股票下跌——这就是经典 60/40 配国债做减震器的底层原因！`;
+      } else {
+        insight.innerHTML = `💡 <b>利率不变时</b>：市场利率与票面利率接近（2.0%），所有国债价格都维持在面值 $100 附近，安心拿票息。试着把滑块往右拉到 5%（复现 2022 大加息）或往左拉到 0.25%（复现 2020 疫情降息）！`;
+      }
+    }
+
+    document.getElementById('rateSlider').addEventListener('input', render);
+    window.addEventListener('themechange', render);
+    render();
+  </script>
+</body>
+</html>

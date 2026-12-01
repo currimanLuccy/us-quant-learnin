@@ -1,0 +1,18 @@
+# Virtual environment
+.venv/
+
+# Secrets and local environment variables
+.env
+
+# Cached market data (reproducible via src/data.py)
+data/cache/*.parquet
+data/cache/*.csv
+
+# Python / Jupyter caches
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# OS files
+.DS_Store

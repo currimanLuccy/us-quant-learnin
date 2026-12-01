@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-3.5">
+    <!-- Part A: 6 Factor Origin Pills -->
+    <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-bold">① 点选认识「六大经典因子」各自怎么来的：</span>
+        <div id="facPills" class="flex flex-wrap gap-1"></div>
+      </div>
+      <div id="facOriginCard" class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] leading-relaxed"></div>
+    </div>
+
+    <!-- Part B: Multi-factor Onion Peeling Lab -->
+    <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="font-bold">② 多元回归「剥洋葱」：逐步加入混杂因子，看真实基因指纹</div>
+        <select id="selAsset" onchange="renderOnion()" class="bg-[var(--background)] border border-[var(--border)] rounded px-2.5 py-1 font-semibold">
+          <option value="NEW_QQQ" selected>💼 我的组合 (55%QQQ/15%IEF/20%GLD/10%XLV)</option>
+          <option value="XBI">XBI · 等权中小研发药企 (医学主场必看!)</option>
+          <option value="XLV">XLV · 综合医疗保健 (成熟药企现金牛)</option>
+          <option value="MTUM">MTUM · 动量因子 ETF (看 α 如何归零!)</option>
+          <option value="VLUE">VLUE · 价值因子 ETF</option>
+          <option value="USMV">USMV · 低波动因子 ETF</option>
+          <option value="QUAL">QUAL · 质量因子 ETF</option>
+          <option value="IWM">IWM · 罗素2000小盘股</option>
+        </select>
+      </div>
+
+      <div class="grid sm:grid-cols-12 gap-3 items-center">
+        <!-- Onion Table -->
+        <div class="sm:col-span-5 space-y-2 overflow-x-auto">
+          <table class="w-full border-collapse font-mono tabular-nums">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+                <th class="py-1">回归层级</th>
+                <th class="py-1 text-right">年化α</th>
+                <th class="py-1 text-right">t值</th>
+                <th class="py-1 text-right">Adj R²</th>
+              </tr>
+            </thead>
+            <tbody id="onionTbody"></tbody>
+          </table>
+          <div id="geneDiagnosis" class="p-2 rounded bg-[var(--background)] border border-[var(--border)] font-sans leading-relaxed"></div>
+        </div>
+
+        <!-- 6-Factor Bar Chart -->
+        <div class="sm:col-span-7 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)] font-mono">FF5+Mom 六因子回归斜率 β（实心深色代表 |HAC t| ≥ 2.0 统计显著）</div>
+          <div id="barsWrap" class="space-y-1.5 pt-1"></div>
+        </div>
+      </div>
+    </div>
+
+    <details class="text-xs pt-0.5 border-t border-[var(--card-border)]">
+      <summary class="font-semibold text-[var(--muted-foreground)] cursor-pointer select-none">💻 展开查看：从 Google Drive 调取 Ken French 六因子跑多元回归只需 5 行 Python</summary>
+      <pre class="mt-2 p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs overflow-x-auto leading-relaxed">from src.factors import load_fama_french_factors, run_factor_regression
+
+ff_m = load_fama_french_factors("monthly", start="2005-01-01")  # 自动从 Drive 调取 Mkt-RF, SMB, HML, RMW, CMA, Mom, RF
+res_capm = run_factor_regression(port_monthly_ret, ff_m, model="CAPM")     # 第1层：只控市场
+res_ff3  = run_factor_regression(port_monthly_ret, ff_m, model="FF3")      # 第2层：+规模SMB +价值HML
+res_ff6  = run_factor_regression(port_monthly_ret, ff_m, model="FF5_MOM")  # 第3层：全6因子指纹</pre>
+    </details>
+  </div>
+
+  <script>
+    const FACTOR_INFO = [
+      {
+        id: 'Mkt-RF', label: '1. 市场 Mkt-RF',
+        buy: '买全部股票 vs 存 3 个月国库券 (DTB3)',
+        why: '<b>经济衰退风险补偿</b>：经济萧条、大家担心失业急用钱时，股票偏偏暴跌——能扛住这份顺周期痛感的人拿走长期约 6%–8% 超额溢价。',
+        pain: '金融危机/经济衰退期（如 2008 年腰斩 -55%）。代表 ETF：<code>SPY / VTI</code>'
+      },
+      {
+        id: 'SMB', label: '2. 规模 SMB (小盘)',
+        buy: 'Small Minus Big：做多小市值公司 vs 做空超大巨头',
+        why: '<b>寒冬破产与流动性补偿</b>：小公司融资渠道窄、抗寒能力弱，理论上要给更高回报补偿。',
+        pain: '⚠️ 过去 15 年互联网/AI 网络效应让科技巨头赢家通吃，美股小盘因子长期跑输！代表 ETF：<code>IWM</code>'
+      },
+      {
+        id: 'HML', label: '3. 价值 HML (便宜股)',
+        buy: 'High Minus Low：买高账面市值比（低市净率便宜股，如银行/能源）vs 卖高估值明星成长股（如科技）',
+        why: '<b>困境风险 + 散户追星纠偏</b>：便宜股往往业务无聊或身处逆境没人爱；而投资者常对性感故事给太贵估值。',
+        pain: '2010–2020 零利率科技长牛里价值因子连输 10 年，直到 2022 加息年才暴涨翻身！代表 ETF：<code>VLUE</code>'
+      },
+      {
+        id: 'RMW', label: '4. 盈利质量 RMW',
+        buy: 'Robust Minus Weak：买高营业利润率、稳现金流公司 vs 卖持续烧钱亏损公司',
+        why: '<b>彩票型心理偏误</b>：散户偏爱博取「翻十倍的烧钱亏损股」（高估彩票），反而让稳健印钞的好公司长期性价比奇高！',
+        pain: '流动性泛滥的投机狂热期（垃圾题材股乱飞时质量股会显得慢）。代表 ETF：<code>QUAL</code>'
+      },
+      {
+        id: 'CMA', label: '5. 投资保守 CMA',
+        buy: 'Conservative Minus Aggressive：买资本开支克制、重分红回购的公司 vs 卖疯狂融资烧钱扩产的公司',
+        why: '<b>管理层帝国扩张偏误</b>：盲目烧钱扩产的 CEO 往往摊薄股东回报，克制守成的成熟企业长期胜率更高。',
+        pain: '激进技术革命扩张初期。医疗巨头 <code>XLV</code> 在该因子上显著为正！'
+      },
+      {
+        id: 'Mom', label: '6. 动量 Mom (强者恒强)',
+        buy: '买过去 12 个月涨幅最高（跳过最近 1 个月防短线反转）的赢家 vs 卖跌最惨的输家',
+        why: '<b>人类反应不足 → 羊群追涨</b>：对基本面重大拐点起初半信半疑，随后抱团追捧让趋势延续数月。',
+        pain: '⚠️ <b>动量崩盘（Momentum Crash）</b>：熊转牛急转弯瞬间（如 2009年3月、2020年4月），前期空头暴涨会导致动量剧烈回撤！代表 ETF：<code>MTUM</code>'
+      }
+    ];
+
+    const DISSECT = {
+      NEW_QQQ: {
+        CAPM: { alpha_ann: 4.37, alpha_t: 3.10, adj_r2: 77.0 },
+        FF3:  { alpha_ann: 3.77, alpha_t: 3.84, adj_r2: 85.1 },
+        FF5_MOM: {
+          alpha_ann: 3.84, alpha_t: 3.93, adj_r2: 84.9,
+          betas: { 'Mkt-RF': 0.71, SMB: -0.09, HML: -0.28, RMW: 0.00, CMA: -0.01, Mom: -0.01 },
+          tstats: { 'Mkt-RF': 31.84, SMB: -2.54, HML: -7.19, RMW: -0.02, CMA: -0.20, Mom: -0.65 }
+        },
+        note: '🔍 <b>你的 55% QQQ 组合基因报告</b>：加入三因子后 <code>Adj R²</code> 从 77% 升至 <b>85.1%</b>！最突出的指纹是 <b>HML = -0.28 (t = -7.19)</b> 与 <b>SMB = -0.09</b>——说明你的股票仓显著押注「超大盘高估值成长巨头」；剩下的正 α 主要来自黄金与股债季度再平衡。'
+      },
+      XBI: {
+        CAPM: { alpha_ann: 2.54, alpha_t: 0.52, adj_r2: 34.6 },
+        FF3:  { alpha_ann: 5.04, alpha_t: 1.24, adj_r2: 53.0 },
+        FF5_MOM: {
+          alpha_ann: 7.69, alpha_t: 1.91, adj_r2: 58.6,
+          betas: { 'Mkt-RF': 0.81, SMB: 1.12, HML: -0.54, RMW: -0.84, CMA: -0.15, Mom: 0.17 },
+          tstats: { 'Mkt-RF': 8.30, SMB: 7.56, HML: -3.97, RMW: -5.67, CMA: -0.68, Mom: 1.44 }
+        },
+        note: '🧬 <b>医学×量化神级印证（XBI）</b>：单看大盘只能解释 34.6%，加入六因子后飙升至 <b>58.6%</b>！看右边两根刺眼柱子：<b>SMB = +1.12 (t=7.56 小微药企)</b>、<b>RMW = -0.84 (t=-5.67 烧钱无利润研发期)</b>！数据不用看财报就精准算出了它的生物学本性！'
+      },
+      XLV: {
+        CAPM: { alpha_ann: 2.33, alpha_t: 1.22, adj_r2: 52.9 },
+        FF3:  { alpha_ann: 2.00, alpha_t: 1.03, adj_r2: 53.1 },
+        FF5_MOM: {
+          alpha_ann: 1.44, alpha_t: 0.74, adj_r2: 54.9,
+          betas: { 'Mkt-RF': 0.72, SMB: -0.10, HML: -0.14, RMW: 0.01, CMA: 0.39, Mom: 0.01 },
+          tstats: { 'Mkt-RF': 14.70, SMB: -1.46, HML: -1.48, RMW: 0.14, CMA: 2.87, Mom: 0.21 }
+        },
+        note: '🏥 <b>成熟医疗 XLV</b>：与 <code>XBI</code> 截然相反！市场 β 仅 0.72，偏大盘（SMB<0），且在 <b>CMA（投资克制稳健分红）上显著为正 (+0.39, t=2.87)</b>，是典型的防御压舱石。'
+      },
+      MTUM: {
+        CAPM: { alpha_ann: 2.39, alpha_t: 1.13, adj_r2: 71.4 },
+        FF3:  { alpha_ann: 1.56, alpha_t: 0.78, adj_r2: 73.9 },
+        FF5_MOM: {
+          alpha_ann: -0.57, alpha_t: -0.38, adj_r2: 88.7,
+          betas: { 'Mkt-RF': 1.10, SMB: -0.13, HML: -0.01, RMW: -0.27, CMA: 0.09, Mom: 0.45 },
+          tstats: { 'Mkt-RF': 29.60, SMB: -2.53, HML: -0.24, RMW: -2.41, CMA: 0.96, Mom: 8.49 }
+        },
+        note: '🧅 <b>生统混杂调整完美示范（MTUM）</b>：只控大盘时看似有 +2.39% 的 α；一旦把 <b>Mom 动量因子 (β=+0.45, t=8.49)</b> 放进回归，<code>Adj R²</code> 飙到 88.7%，<b>α 瞬间变成 -0.57%（完全归零）</b>！'
+      },
+      VLUE: {
+        CAPM: { alpha_ann: -0.72, alpha_t: -0.27, adj_r2: 76.5 },
+        FF3:  { alpha_ann: -0.26, alpha_t: -0.17, adj_r2: 84.7 },
+        FF5_MOM: {
+          alpha_ann: 0.13, alpha_t: 0.09, adj_r2: 85.9,
+          betas: { 'Mkt-RF': 1.05, SMB: -0.04, HML: 0.43, RMW: -0.29, CMA: 0.06, Mom: -0.03 },
+          tstats: { 'Mkt-RF': 16.03, SMB: -0.39, HML: 7.59, RMW: -1.57, CMA: 0.87, Mom: -0.59 }
+        },
+        note: '💰 <b>价值 ETF (VLUE)</b>：核心暴露在 <b>HML = +0.43 (t=7.59)</b>，跟你以 QQQ 为核心的组合（HML = -0.28）正好形成风格互补！'
+      },
+      USMV: {
+        CAPM: { alpha_ann: 1.17, alpha_t: 0.72, adj_r2: 69.8 },
+        FF3:  { alpha_ann: 0.29, alpha_t: 0.19, adj_r2: 71.8 },
+        FF5_MOM: {
+          alpha_ann: -0.56, alpha_t: -0.39, adj_r2: 77.4,
+          betas: { 'Mkt-RF': 0.72, SMB: -0.06, HML: -0.05, RMW: 0.30, CMA: 0.22, Mom: 0.08 },
+          tstats: { 'Mkt-RF': 17.21, SMB: -1.07, HML: -0.58, RMW: 5.36, CMA: 2.26, Mom: 2.11 }
+        },
+        note: '🛡️ <b>低波动 ETF (USMV)</b>：单看 CAPM 以为低波能凭空生出 +1.17% α，剥开六因子才发现它本质是买了 <b>低市场β (0.72) + 高盈利质量 RMW (+0.30, t=5.36) + 保守投资 CMA (+0.22)</b>！'
+      },
+      QUAL: {
+        CAPM: { alpha_ann: 0.35, alpha_t: 0.39, adj_r2: 94.4 },
+        FF3:  { alpha_ann: -0.28, alpha_t: -0.33, adj_r2: 95.1 },
+        FF5_MOM: {
+          alpha_ann: -0.57, alpha_t: -0.73, adj_r2: 95.8,
+          betas: { 'Mkt-RF': 0.98, SMB: -0.07, HML: -0.03, RMW: 0.17, CMA: 0.03, Mom: 0.02 },
+          tstats: { 'Mkt-RF': 49.03, SMB: -2.48, HML: -0.94, RMW: 4.11, CMA: 0.58, Mom: 0.91 }
+        },
+        note: '✨ <b>质量 ETF (QUAL)</b>：<code>Adj R²</code> 高达 95.8%，稳稳暴露在 <b>RMW = +0.17 (t=4.11)</b> 与大盘巨头（SMB = -0.07）。'
+      },
+      IWM: {
+        CAPM: { alpha_ann: -3.47, alpha_t: -2.11, adj_r2: 83.9 },
+        FF3:  { alpha_ann: -1.21, alpha_t: -2.74, adj_r2: 98.8 },
+        FF5_MOM: {
+          alpha_ann: -1.09, alpha_t: -2.66, adj_r2: 99.1,
+          betas: { 'Mkt-RF': 1.01, SMB: 0.85, HML: 0.09, RMW: -0.09, CMA: -0.04, Mom: 0.05 },
+          tstats: { 'Mkt-RF': 102.13, SMB: 46.76, HML: 4.52, RMW: -4.57, CMA: -1.79, Mom: 5.20 }
+        },
+        note: '📉 <b>罗素2000小盘 (IWM)</b>：加入 SMB (+0.85, t=46.8) 后解释度从 83.9% 直升 <b>99.1%</b>，同时暴露在弱盈利 (RMW = -0.09)。'
+      }
+    };
+
+    let curFacIdx = 0;
+
+    function selectFactor(idx) {
+      curFacIdx = idx;
+      const pillsEl = document.getElementById('facPills');
+      pillsEl.innerHTML = '';
+      FACTOR_INFO.forEach((f, i) => {
+        const b = document.createElement('button');
+        b.className = 'px-2 py-0.5 rounded border text-xs cursor-pointer ' +
+          (i === curFacIdx ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-bold' : 'bg-[var(--background)] border-[var(--border)]');
+        b.textContent = f.label;
+        b.onclick = () => selectFactor(i);
+        pillsEl.appendChild(b);
+      });
+      const f = FACTOR_INFO[idx];
+      document.getElementById('facOriginCard').innerHTML = `
+        <div><b>多空定义</b>：${f.buy}</div>
+        <div class="mt-1">${f.why}</div>
+        <div class="mt-1 text-[var(--muted-foreground)]">🌧️ <b>挨揍时刻</b>：${f.pain}</div>
+      `;
+    }
+
+    function renderOnion() {
+      const sym = document.getElementById('selAsset').value;
+      const d = DISSECT[sym];
+      const rows = [
+        ['1. CAPM (仅市场)', d.CAPM],
+        ['2. FF3 (+规模/价值)', d.FF3],
+        ['3. FF5+Mom (全6因子)', d.FF5_MOM]
+      ];
+      document.getElementById('onionTbody').innerHTML = rows.map(([lbl, r], idx) => `
+        <tr class="${idx === 2 ? 'font-bold bg-[var(--secondary)]' : 'border-b border-[var(--border)]/50'}">
+          <td class="py-1.5 pr-1 font-sans">${lbl}</td>
+          <td class="py-1.5 px-1 text-right">${r.alpha_ann >= 0 ? '+' : ''}${r.alpha_ann.toFixed(2)}%</td>
+          <td class="py-1.5 px-1 text-right">${r.alpha_t.toFixed(2)}</td>
+          <td class="py-1.5 pl-1 text-right">${r.adj_r2.toFixed(1)}%</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('geneDiagnosis').innerHTML = d.note;
+
+      const fOrder = ['Mkt-RF', 'SMB', 'HML', 'RMW', 'CMA', 'Mom'];
+      const fNames = {
+        'Mkt-RF': 'Mkt-RF 市场',
+        SMB: 'SMB 小盘规模',
+        HML: 'HML 便宜价值',
+        RMW: 'RMW 盈利质量',
+        CMA: 'CMA 保守投资',
+        Mom: 'Mom 趋势动量'
+      };
+      const wrap = document.getElementById('barsWrap');
+      wrap.innerHTML = fOrder.map(fk => {
+        const b = d.FF5_MOM.betas[fk];
+        const t = d.FF5_MOM.tstats[fk];
+        const sig = Math.abs(t) >= 2.0;
+        const pct = Math.min(Math.abs(b) / 1.25 * 48, 48);
+        const left = b >= 0 ? 50 : (50 - pct);
+        const col = b >= 0 ? 'var(--primary)' : 'var(--error)';
+        const opacity = sig ? '1' : '0.32';
+        return `
+          <div class="grid grid-cols-12 items-center gap-1.5 text-xs font-mono tabular-nums">
+            <div class="col-span-4 font-sans truncate ${sig ? 'font-bold' : 'text-[var(--muted-foreground)]'}">${fNames[fk]}</div>
+            <div class="col-span-5 relative h-4 rounded bg-[var(--background)] border border-[var(--border)] overflow-hidden">
+              <div class="absolute top-0 bottom-0 left-1/2 w-px bg-[var(--border)]"></div>
+              <div style="position:absolute;top:2px;bottom:2px;left:${left}%;width:${pct}%;background:${col};opacity:${opacity};border-radius:2px;"></div>
+            </div>
+            <div class="col-span-3 text-right ${sig ? 'font-bold' : 'text-[var(--muted-foreground)]'}">${b >= 0 ? '+' : ''}${b.toFixed(2)} (t=${t.toFixed(1)})</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    selectFactor(0);
+    renderOnion();
+  </script>
+</body>
+</html>
