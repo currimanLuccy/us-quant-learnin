@@ -1,57 +1,57 @@
 ledger_version: '2.0'
 active_strategy: macro_logit_soft
 mode: PAPER_TRADING_ONLY
-inception_date: '2026-11-30'
+inception_date: '2026-12-01'
 initial_capital_usd: 100000.0
 rebalance_schedule: monthly
 next_rebalance_date: '2026-12-31'
 cost_bps_one_way: 5.0
-inception_cost_usd: 47.36
-current_regime: Q4_Stagflation_Stress
+inception_cost_usd: 47.79
+current_regime: Q3_Overheating
 predicted_next_month_probs:
-  Q1_Goldilocks: 0.0167
-  Q2_Deflation_Stress: 0.0464
-  Q3_Overheating: 0.2064
-  Q4_Stagflation_Stress: 0.7305
-cash_dtb3_usd: 5230.83
+  Q1_Goldilocks: 0.0245
+  Q2_Deflation_Stress: 0.0327
+  Q3_Overheating: 0.3154
+  Q4_Stagflation_Stress: 0.6274
+cash_dtb3_usd: 4363.45
 positions:
   QQQ:
-    target_weight: 0.2953
-    shares: 46
-    entry_price_usd: 633.93
-    entry_value_usd: 29160.78
-    actual_weight: 0.2916
+    target_weight: 0.2908
+    shares: 43
+    entry_price_usd: 670.01
+    entry_value_usd: 28810.43
+    actual_weight: 0.2881
   GLD:
-    target_weight: 0.196
-    shares: 58
-    entry_price_usd: 332.15
-    entry_value_usd: 19264.7
-    actual_weight: 0.1926
+    target_weight: 0.1959
+    shares: 59
+    entry_price_usd: 330.62
+    entry_value_usd: 19506.58
+    actual_weight: 0.1951
   XLV:
-    target_weight: 0.1857
-    shares: 100
-    entry_price_usd: 184.72
-    entry_value_usd: 18472.0
-    actual_weight: 0.1847
+    target_weight: 0.1801
+    shares: 99
+    entry_price_usd: 180.79
+    entry_value_usd: 17898.21
+    actual_weight: 0.179
   IEF:
-    target_weight: 0.1443
-    shares: 157
-    entry_price_usd: 91.64
-    entry_value_usd: 14387.48
-    actual_weight: 0.1439
+    target_weight: 0.1375
+    shares: 151
+    entry_price_usd: 90.52
+    entry_value_usd: 13668.52
+    actual_weight: 0.1367
   XLE:
-    target_weight: 0.104
-    shares: 170
-    entry_price_usd: 60.9
-    entry_value_usd: 10353.0
-    actual_weight: 0.1035
+    target_weight: 0.1101
+    shares: 174
+    entry_price_usd: 63.09
+    entry_value_usd: 10977.66
+    actual_weight: 0.1098
   DBC:
-    target_weight: 0.031
-    shares: 105
-    entry_price_usd: 29.37
-    entry_value_usd: 3083.85
-    actual_weight: 0.0308
+    target_weight: 0.0473
+    shares: 158
+    entry_price_usd: 29.92
+    entry_value_usd: 4727.36
+    actual_weight: 0.0473
 benchmark_entry:
-  SPY: 718.78
-  IEF: 91.64
+  SPY: 739.05
+  IEF: 90.52
 notes: 已切换为 Logit Soft 月末宏观周期软概率倾斜策略。每月末最后交易日收盘后运行 src/regime_model.py 更新下月目标权重。

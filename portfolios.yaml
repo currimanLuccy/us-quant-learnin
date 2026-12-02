@@ -72,15 +72,15 @@ portfolios:
     rebalance: monthly
     description: 70%稳固核心 + 30%月末宏观周期软概率倾斜（FRED滞后1月CPI + VIX + 10Y-2Y，前向多项Logit平滑配权）。
     current_target_weights:
-      QQQ: 0.2953
-      GLD: 0.196
-      XLV: 0.1857
-      IEF: 0.1443
-      XLE: 0.104
-      CASH: 0.0437
-      DBC: 0.031
+      QQQ: 0.2908
+      GLD: 0.1959
+      XLV: 0.1801
+      IEF: 0.1375
+      XLE: 0.1101
+      DBC: 0.0473
+      CASH: 0.0383
     predicted_next_month_probs:
-      Q1_Goldilocks: 0.0167
-      Q2_Deflation_Stress: 0.0464
-      Q3_Overheating: 0.2064
-      Q4_Stagflation_Stress: 0.7305
+      Q1_Goldilocks: 0.0245
+      Q2_Deflation_Stress: 0.0327
+      Q3_Overheating: 0.3154
+      Q4_Stagflation_Stress: 0.6274
